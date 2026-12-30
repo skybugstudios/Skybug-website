@@ -1,0 +1,2 @@
+<?php $err = $errors[$name] ?? ''; $id ??= $name ?>
+<div class="f<?= $err !== '' ? ' bad' : '' ?>"><label for="<?= $e($id) ?>"><?= $e($label) ?></label><input id="<?= $e($id) ?>" name="<?= $e($name) ?>" type="<?= $e($type ?? 'text') ?>" value="<?= $e($value ?? '') ?>" autocomplete="<?= $e($auto ?? 'off') ?>" required<?= $err !== '' ? ' aria-invalid="true"' : '' ?> aria-describedby="<?= $e($id) ?>-note"><small id="<?= $e($id) ?>-note"><?= $e($err !== '' ? $err : ($help ?? '')) ?></small></div>

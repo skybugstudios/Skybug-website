@@ -1,0 +1,8 @@
+vendor/
+node_modules/
+.phpunit.cache/
+test-results/
+storage/*
+!storage/.htaccess
+public_html/uploads/*
+!public_html/uploads/.htaccess

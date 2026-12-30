@@ -1,0 +1,1022 @@
+{
+  "site": {
+    "name": "Skybug Films",
+    "logo": "/assets/img/logo-light.png",
+    "favicon": "/assets/img/logo.png",
+    "email": "het@skybugfilms.com",
+    "phone": "+91 83203 38296",
+    "whatsapp": "918320338296",
+    "street": "1107, Sun Gravitas, near Shyamal Cross Road, Satellite",
+    "city": "Ahmedabad",
+    "region": "Gujarat",
+    "postal_code": "380015",
+    "country": "IN",
+    "founder": "Het Patel",
+    "instagram": "https://instagram.com/skybug__studios",
+    "linkedin": "https://linkedin.com/company/skybugfilms",
+    "youtube": "https://youtu.be/Zp5-TKsk9n4",
+    "facebook": "",
+    "nav_work": "Work",
+    "nav_services": "Services",
+    "nav_ai": "Skybug.ai",
+    "nav_about": "About",
+    "nav_contact": "Contact",
+    "nav_button": "Start a project",
+    "footer_title": "We make films people don't skip.",
+    "footer_place": "Ahmedabad, India",
+    "copyright": "© {year} Skybug Films. All rights reserved.",
+    "footer_note": "Made in Ahmedabad."
+  },
+  "home": {
+    "hero_title": "Ideating. Filming. Creating stories.",
+    "hero_text": "Hello, we're Skybug Films. We make films people don't skip.",
+    "hero_hint": "Move your cursor · scroll",
+    "reel_title": "Showreel 2026",
+    "reel_youtube": "Zp5-TKsk9n4",
+    "intro_label": "Video production house · Ahmedabad",
+    "intro_title": "A video production house.",
+    "intro_text": "Crafting films that stop the scroll, move the room and sell the idea.",
+    "statement_title": "For 10+ years we've written, shot, animated and generated films for brands that refuse to look like everyone else.",
+    "statement_text": "Seamlessly blending cinema, CGI and AI, so the story always wins.",
+    "stats": [
+      {
+        "number": 10,
+        "suffix": "+",
+        "label": "years of filmmaking"
+      },
+      {
+        "number": 55,
+        "suffix": "+",
+        "label": "brands, startups to big shots"
+      },
+      {
+        "number": 1200,
+        "suffix": "+",
+        "label": "pieces of content delivered"
+      },
+      {
+        "number": 15,
+        "suffix": "",
+        "label": "kinds of work, one team"
+      }
+    ],
+    "cases_label": "Selected work",
+    "cases_title": "Judge us by the work.",
+    "cases_work_button": "Explore all work",
+    "cases_services_button": "Explore our services",
+    "formats_label": "Every kind of film",
+    "formats_title": "Pick a format. See the proof.",
+    "formats_text": "Each format has its own reel of work, so you can judge us on exactly what you need.",
+    "ai_label": "Skybug.ai · AI filmmaking",
+    "ai_title": "Looking for an AI filmmaking agency?",
+    "ai_title_glow": "Meet Skybug.ai.",
+    "ai_text": "AI ads, AI product films and AI music videos, directed by filmmakers who have shot the real thing for 10+ years.",
+    "ai_tags": [
+      "AI TVCs",
+      "AI product films",
+      "AI music videos",
+      "Virtual sets",
+      "AI + live action"
+    ],
+    "ai_button": "Explore Skybug.ai",
+    "services_label": "Services",
+    "services_title": "Fifteen ways to make your brand look expensive.",
+    "services_text": "From a 15-second reel to a full-length film, a live show or a year of social media. One team, script to screen.",
+    "bts_label": "Behind the scenes",
+    "bts_title": "Where the work gets made.",
+    "bts_text": "Cranes, cables, long nights and a lot of “one more take”.",
+    "clients_label": "Clients",
+    "clients_title": "Brands that trusted us with the camera.",
+    "clients_text": "55+ brands across pharma, agriculture, energy, media, healthcare, government and entertainment.",
+    "quote": "We don't just make videos. We make the moment people stop scrolling.",
+    "cta_label": "Explore with us",
+    "cta_title": "Chalo, let's create something.",
+    "cta_text": "We can do much more together. Tell us about your next film.",
+    "cta_button": "Contact us"
+  },
+  "featured": {
+    "items": [
+      {
+        "title": "IFFCO",
+        "format": "Corporate film",
+        "line": "Agriculture, told cinematically.",
+        "story": "For one of India’s largest cooperatives, we turned fields, farmers and fertiliser into a film with the scale of cinema.",
+        "gradient": "#0f6b45,#1aa36b",
+        "youtube": "uD_TIbJluYM",
+        "link": "",
+        "image": "/assets/films/iffco.webp"
+      },
+      {
+        "title": "AISSHPRA Jewels",
+        "format": "Jewellery film",
+        "line": "Jewellery lit to sparkle on screen.",
+        "story": "Macro lenses, controlled light and patient grading, so every stone catches the eye before the price does.",
+        "gradient": "#4a3210,#c8963e",
+        "youtube": "MIVPLHvAMgk",
+        "link": "",
+        "image": "/assets/films/aisshpra.webp"
+      },
+      {
+        "title": "Emcure",
+        "format": "Pharma film",
+        "line": "Healthcare stories with clarity and care.",
+        "story": "Complex science explained with warmth: people first, molecules second.",
+        "gradient": "#123a7a,#2f6fd6",
+        "youtube": "86QewrPGO3E",
+        "link": "",
+        "image": "/assets/films/emcure.webp"
+      },
+      {
+        "title": "Hold Me Down",
+        "format": "Music video",
+        "line": "A music video built for repeat plays.",
+        "story": "Performance, choreography and look, designed to be watched again and again.",
+        "gradient": "#232323,#c99a00",
+        "youtube": "ElJxdtZMtpQ",
+        "link": "",
+        "image": "/assets/films/hold-me-down.webp"
+      },
+      {
+        "title": "Satya Sai Heart Hospital",
+        "format": "Healthcare film",
+        "line": "A film with a lot of heart.",
+        "story": "Stories of care, told with the respect they deserve.",
+        "gradient": "#8c1426,#e2475a",
+        "youtube": "GgMIiwjEbcA",
+        "link": "",
+        "image": "/assets/films/satya-sai.webp"
+      },
+      {
+        "title": "CosmoGuru",
+        "format": "Brand film",
+        "line": "The stars aligned. So did the shot.",
+        "story": "A brand film with a cosmic scale and a human core.",
+        "gradient": "#2b1f5c,#6a4cd6",
+        "youtube": "cJJqpwI5LPA",
+        "link": "",
+        "image": "/assets/films/cosmoguru.webp"
+      },
+      {
+        "title": "JMC Paper Tech",
+        "format": "Manufacturing film",
+        "line": "Paper making, made dramatic.",
+        "story": "Machines, process and people, filmed like a world-class lab.",
+        "gradient": "#2a2a2a,#8a8a8a",
+        "youtube": "Zro59TZ7AO8",
+        "link": "",
+        "image": "/assets/films/jmc.webp"
+      },
+      {
+        "title": "Solitech Solar",
+        "format": "Brand film",
+        "line": "Solar manufacturing in its best light.",
+        "story": "From cell to panel, a factory story that makes buyers trust the product.",
+        "gradient": "#7a5200,#ffc800",
+        "youtube": "",
+        "link": "",
+        "image": ""
+      },
+      {
+        "title": "WAFF",
+        "format": "Brand film",
+        "line": "Four letters. One strong film.",
+        "story": "A compact brand film with a big presence.",
+        "gradient": "#1b1b3a,#ff8a5c",
+        "youtube": "fe1PewIbg38",
+        "link": "",
+        "image": "/assets/films/waff.webp"
+      },
+      {
+        "title": "Skybug AI Lab",
+        "format": "AI film",
+        "line": "Worlds that don’t exist, made real with AI.",
+        "story": "Our in-house AI unit builds scenes no location could offer.",
+        "gradient": "#05121c,#1f8fb8",
+        "youtube": "",
+        "link": "",
+        "image": ""
+      }
+    ]
+  },
+  "work": {
+    "label": "The work",
+    "title": "Proof we don't just talk.",
+    "text": "Every format we make, with its own reel. Jump to what you need.",
+    "show_coming_soon": true,
+    "categories": [
+      {
+        "slug": "tvc-dvc",
+        "name": "TVC & DVC",
+        "line": "Ads for TV and digital: concept, cast, shoot and final master.",
+        "deliverables": [
+          "Concept & script",
+          "Casting",
+          "Shoot",
+          "Edit, colour & sound",
+          "TV & digital masters"
+        ],
+        "films": [
+          {
+            "title": "AISSHPRA Jewels",
+            "format": "Jewellery ad",
+            "line": "Jewellery lit to sparkle on screen.",
+            "gradient": "#4a3210,#c8963e",
+            "youtube": "MIVPLHvAMgk",
+            "link": "",
+            "image": "/assets/films/aisshpra.webp"
+          },
+          {
+            "title": "CosmoGuru",
+            "format": "Brand ad",
+            "line": "The stars aligned. So did the shot.",
+            "gradient": "#2b1f5c,#6a4cd6",
+            "youtube": "cJJqpwI5LPA",
+            "link": "",
+            "image": "/assets/films/cosmoguru.webp"
+          },
+          {
+            "title": "WAFF",
+            "format": "Brand film",
+            "line": "Four letters. One strong film.",
+            "gradient": "#1b1b3a,#ff8a5c",
+            "youtube": "fe1PewIbg38",
+            "link": "",
+            "image": "/assets/films/waff.webp"
+          }
+        ]
+      },
+      {
+        "slug": "documentaries",
+        "name": "Documentaries & CSR",
+        "line": "Real people, real places, told with patience and respect.",
+        "deliverables": [
+          "Research",
+          "Interviews",
+          "Field shoots",
+          "Narration",
+          "Festival & broadcast cuts"
+        ],
+        "films": []
+      },
+      {
+        "slug": "testimonials",
+        "name": "Testimonials",
+        "line": "Real customers and teams, filmed so they sound like themselves.",
+        "deliverables": [
+          "Interview setup",
+          "Multi-camera",
+          "Short cuts for ads",
+          "Subtitles"
+        ],
+        "films": []
+      },
+      {
+        "slug": "music-videos",
+        "name": "Music videos",
+        "line": "Performance, choreography and look, crafted frame by frame.",
+        "deliverables": [
+          "Concept",
+          "Set & styling",
+          "Choreography",
+          "Grade & VFX"
+        ],
+        "films": [
+          {
+            "title": "Hold Me Down",
+            "format": "Music video",
+            "line": "A music video built for repeat plays.",
+            "gradient": "#232323,#c99a00",
+            "youtube": "ElJxdtZMtpQ",
+            "link": "",
+            "image": "/assets/films/hold-me-down.webp"
+          },
+          {
+            "title": "Sairam Dave",
+            "format": "Devotional music video",
+            "line": "Folk and devotional music, filmed with scale.",
+            "gradient": "#4a1d06,#ff9f1c",
+            "youtube": "",
+            "link": "",
+            "image": ""
+          }
+        ]
+      },
+      {
+        "slug": "live-shows",
+        "name": "Live shows & events",
+        "line": "Filmed on the night, promoted before it, and cut into content that lives long after.",
+        "deliverables": [
+          "Multi-camera coverage",
+          "Promos & teasers",
+          "LED screen content",
+          "Highlight films",
+          "Social cutdowns"
+        ],
+        "films": [
+          {
+            "title": "Namotsav",
+            "format": "Stage show",
+            "line": "Our own stage show, filmed and promoted end to end.",
+            "gradient": "#3a0d4a,#ff8a3d",
+            "youtube": "",
+            "link": "",
+            "image": ""
+          },
+          {
+            "title": "Techno Navratri",
+            "format": "Event promo",
+            "line": "Promo films for a techno-fusion garba night in Ahmedabad.",
+            "gradient": "#12062b,#ff3d9a",
+            "youtube": "",
+            "link": "",
+            "image": ""
+          }
+        ]
+      },
+      {
+        "slug": "corporate-films",
+        "name": "Corporate films",
+        "line": "Company stories beyond stock footage and awkward smiles.",
+        "deliverables": [
+          "Company profiles",
+          "Healthcare & pharma",
+          "Investor films",
+          "Culture films"
+        ],
+        "films": [
+          {
+            "title": "IFFCO",
+            "format": "Corporate film",
+            "line": "Agriculture, told cinematically.",
+            "gradient": "#0f6b45,#1aa36b",
+            "youtube": "uD_TIbJluYM",
+            "link": "",
+            "image": "/assets/films/iffco.webp"
+          },
+          {
+            "title": "Emcure",
+            "format": "Pharma film",
+            "line": "Healthcare stories with clarity and care.",
+            "gradient": "#123a7a,#2f6fd6",
+            "youtube": "86QewrPGO3E",
+            "link": "",
+            "image": "/assets/films/emcure.webp"
+          },
+          {
+            "title": "Satya Sai Heart Hospital",
+            "format": "Healthcare film",
+            "line": "A film with a lot of heart.",
+            "gradient": "#8c1426,#e2475a",
+            "youtube": "GgMIiwjEbcA",
+            "link": "",
+            "image": "/assets/films/satya-sai.webp"
+          }
+        ]
+      },
+      {
+        "slug": "manufacturing",
+        "name": "Manufacturing & industrial",
+        "line": "Your factory, filmed like a world-class lab.",
+        "deliverables": [
+          "Plant & process",
+          "Product films",
+          "Safety & training",
+          "Drone"
+        ],
+        "films": [
+          {
+            "title": "JMC Paper Tech",
+            "format": "Manufacturing film",
+            "line": "Paper making, made dramatic.",
+            "gradient": "#2a2a2a,#8a8a8a",
+            "youtube": "Zro59TZ7AO8",
+            "link": "",
+            "image": "/assets/films/jmc.webp"
+          },
+          {
+            "title": "Solitech Solar",
+            "format": "Factory film",
+            "line": "Solar manufacturing in its best light.",
+            "gradient": "#7a5200,#ffc800",
+            "youtube": "",
+            "link": "",
+            "image": ""
+          }
+        ]
+      },
+      {
+        "slug": "social-media",
+        "name": "Social media marketing",
+        "line": "We plan, shoot, post and grow the pages, not just fill them.",
+        "deliverables": [
+          "Strategy & calendars",
+          "Monthly reels",
+          "Graphics & motion",
+          "Meta & Google ads",
+          "Reporting"
+        ],
+        "films": [
+          {
+            "title": "Solitech Solar",
+            "format": "Monthly content",
+            "line": "Factory culture reels and solar explainers.",
+            "gradient": "#7a5200,#ffc800",
+            "youtube": "",
+            "link": "",
+            "image": ""
+          },
+          {
+            "title": "Trade India with Atin",
+            "format": "Instagram growth",
+            "line": "Content strategy and reels for @dailymarket_update.",
+            "gradient": "#0b2a4a,#2fb5d6",
+            "youtube": "",
+            "link": "",
+            "image": ""
+          },
+          {
+            "title": "Amul Organic",
+            "format": "Reels & Meta ads",
+            "line": "Reels and lead ads for home gardeners.",
+            "gradient": "#1f4d12,#9bd13a",
+            "youtube": "",
+            "link": "",
+            "image": ""
+          }
+        ]
+      },
+      {
+        "slug": "ai-films",
+        "name": "AI films · Skybug.ai",
+        "line": "AI ads and films directed by filmmakers.",
+        "deliverables": [
+          "AI TVCs",
+          "AI product films",
+          "AI music videos",
+          "AI + live action"
+        ],
+        "films": []
+      },
+      {
+        "slug": "animation-cgi",
+        "name": "3D, animation & CGI",
+        "line": "If it can’t be shot, we build it, pixel by pixel.",
+        "deliverables": [
+          "Product renders",
+          "Explainers",
+          "2D & 3D animation",
+          "Motion graphics"
+        ],
+        "films": []
+      }
+    ],
+    "bts_label": "Behind the scenes",
+    "bts_title": "The work behind the work.",
+    "bts_text": "Shoot days, sets and the crew that makes it happen.",
+    "quote": "Your brand could be next. Let's put your story on this page.",
+    "button": "Start a project"
+  },
+  "services": {
+    "label": "Services",
+    "title": "What we make.",
+    "text": "From a 15-second reel to a full-length film, a live show or a year of social media. One team, script to screen.",
+    "items": [
+      {
+        "title": "Ad Films",
+        "text": "Thirty seconds to make people want something they didn’t know existed.",
+        "detail": "Concept, script, shoot and edit for digital ads."
+      },
+      {
+        "title": "TV Commercials",
+        "text": "Big ideas, squeezed into 30 seconds of pure impact.",
+        "detail": "Broadcast-ready commercials, casting to final master."
+      },
+      {
+        "title": "Corporate Films",
+        "text": "Your company’s story, beyond stock footage and awkward smiles.",
+        "detail": "Company profiles, investor and culture films."
+      },
+      {
+        "title": "Brand Development",
+        "text": "More than a pretty logo and a polite font.",
+        "detail": "Brand identity, story and launch films."
+      },
+      {
+        "title": "Music Videos",
+        "text": "Performance, choreography and look, crafted frame by frame.",
+        "detail": "Concept, set, choreography and grade."
+      },
+      {
+        "title": "Documentaries & CSR Films",
+        "text": "Real stories, raw truth, zero boring voiceovers.",
+        "detail": "Documentaries and CSR films for companies and foundations."
+      },
+      {
+        "title": "Testimonial Films",
+        "text": "Real customers, real words, filmed so they sound like themselves.",
+        "detail": "Customer, patient and employee stories."
+      },
+      {
+        "title": "Feature & Short Films",
+        "text": "Long-form storytelling, from script to festival cut.",
+        "detail": "Development, production and post."
+      },
+      {
+        "title": "Manufacturing Films",
+        "text": "Your factory, filmed like a world-class lab.",
+        "detail": "Plant, process and product films for B2B buyers."
+      },
+      {
+        "title": "Live Shows & Events",
+        "text": "Stage shows and events, filmed on the night and promoted before it.",
+        "detail": "Multi-camera coverage, promos, LED screen content."
+      },
+      {
+        "title": "Social Media Marketing",
+        "text": "Strategy, content and ads that grow the page, not just fill it.",
+        "detail": "Calendars, reels, ads and growth reporting."
+      },
+      {
+        "title": "Social Media Content",
+        "text": "Reels that stop the thumb and build the brand.",
+        "detail": "Monthly reel packages, shot and edited for growth."
+      },
+      {
+        "title": "AI Films & Ads",
+        "text": "Worlds, products and scenes no location could offer.",
+        "detail": "In-house AI filmmaking for ads and concept films."
+      },
+      {
+        "title": "2D / 3D Animation & CGI",
+        "text": "If it can’t be shot, we build it, pixel by pixel.",
+        "detail": "Product renders, explainers and CGI by our 3D team."
+      },
+      {
+        "title": "360° Videos",
+        "text": "Immersive stories you can look around in.",
+        "detail": "Immersive video for VR, walkthroughs and events."
+      }
+    ],
+    "process_label": "Process",
+    "process_title": "How a Skybug film happens.",
+    "steps": [
+      {
+        "title": "The brief",
+        "text": "A call, a WhatsApp, a voice note. We listen first."
+      },
+      {
+        "title": "Strategy & script",
+        "text": "The idea, the words and the storyboard, agreed before a light goes on."
+      },
+      {
+        "title": "Pre-production",
+        "text": "Casting, locations, schedules and the shot list."
+      },
+      {
+        "title": "The shoot",
+        "text": "Cinema cameras, drones, rigs and a crew that's done it 1200+ times."
+      },
+      {
+        "title": "Post",
+        "text": "Edit, colour, CGI, AI and sound, polished until it's ready."
+      },
+      {
+        "title": "Release",
+        "text": "Delivered for every screen, and pushed where your audience lives."
+      }
+    ],
+    "quote": "Not sure which one you need? That's what the first call is for.",
+    "button": "Book a free call"
+  },
+  "ai": {
+    "label": "Skybug.ai · AI filmmaking agency",
+    "title": "AI films, directed by filmmakers.",
+    "text": "Skybug.ai is the AI film studio of Skybug Films, Ahmedabad. We make AI ads, product films and music videos for brands across India, with the craft of 10+ years behind a real camera.",
+    "button": "Start an AI project",
+    "showcase_button": "See the AI work",
+    "make_label": "What we make with AI",
+    "make_title": "Anything a camera can't reach.",
+    "make_text": "Impossible locations, products in motion, worlds built from a script. Every frame is directed, edited, scored and graded by our team.",
+    "makes": [
+      {
+        "title": "AI TVCs & ad films",
+        "text": "Broadcast and digital ads made with generative video, at a fraction of a full shoot's time."
+      },
+      {
+        "title": "AI product films",
+        "text": "Your product in any setting, any light, any scale, without building a set."
+      },
+      {
+        "title": "AI music videos",
+        "text": "Visual worlds for songs, from devotional to techno, cut to the beat."
+      },
+      {
+        "title": "AI + live action",
+        "text": "Real actors on green screen inside AI-built stadiums, cities and skies."
+      },
+      {
+        "title": "AI characters & mascots",
+        "text": "Consistent characters and brand mascots across a whole campaign."
+      },
+      {
+        "title": "Pitch & concept films",
+        "text": "See the film before you commit to the shoot. Perfect for approvals."
+      }
+    ],
+    "showcase_label": "AI showcase",
+    "showcase_title": "Made with Skybug.ai.",
+    "showcase_text": "A selection of our AI films and ads.",
+    "showcase": [],
+    "why_label": "Why Skybug.ai",
+    "why_title": "AI is the tool. Filmmaking is the skill.",
+    "whys": [
+      {
+        "title": "Filmmakers first",
+        "text": "Script, shot design, edit, sound and grade come from a team that shoots real films every week."
+      },
+      {
+        "title": "Natural, not \"AI-looking\"",
+        "text": "Real camera moves, real light and consistent faces, products and locations from shot to shot."
+      },
+      {
+        "title": "Faster and lighter",
+        "text": "No location hunt, no set build, no weather delays. Weeks become days."
+      },
+      {
+        "title": "Honest advice",
+        "text": "If a real shoot will work better, we'll tell you, and we can do that too."
+      }
+    ],
+    "steps": [
+      {
+        "title": "Brief",
+        "text": "What the film must do, and for whom."
+      },
+      {
+        "title": "Script & look",
+        "text": "Story, style frames and a shot-by-shot plan."
+      },
+      {
+        "title": "Generate & direct",
+        "text": "Images, motion and characters, shot by shot."
+      },
+      {
+        "title": "Edit & sound",
+        "text": "Cut, voice, music and sound design."
+      },
+      {
+        "title": "Grade & finish",
+        "text": "Colour, upscale and clean-up for every screen."
+      },
+      {
+        "title": "Deliver",
+        "text": "TV, YouTube, reels and ad formats."
+      }
+    ],
+    "faq_label": "FAQ",
+    "faq_title": "Questions about AI films.",
+    "faqs": [
+      {
+        "question": "Is an AI film cheaper than a shoot?",
+        "answer": "Usually yes, because there is no crew, set or location. It depends on length and detail, so send a brief for a quote."
+      },
+      {
+        "question": "How long does an AI ad take?",
+        "answer": "Most AI ads take days, not weeks, from approved script to final film."
+      },
+      {
+        "question": "Can you use our real product or people?",
+        "answer": "Yes. We build from your product photos and can mix AI scenes with a real shoot."
+      },
+      {
+        "question": "Do you work outside Gujarat?",
+        "answer": "Yes. Skybug.ai works with brands across India and abroad."
+      }
+    ],
+    "quote": "Films made by machines? With humans holding the leash.",
+    "quote_button": "Talk to Skybug.ai"
+  },
+  "about": {
+    "label": "About",
+    "title": "The people behind the frame.",
+    "text": "A small, sharp team of filmmakers, editors and storytellers in Ahmedabad. For 10+ years we've written, shot, edited and generated films for brands that refuse to look ordinary.",
+    "team_label": "The team",
+    "team_title": "Meet the crew.",
+    "team_text": "Hover over a face to roll camera.",
+    "studio_label": "Skybug Films",
+    "studio_title": "Cinema, CGI and AI under one roof.",
+    "studio_text": "Skybug brings together directors, cinematographers, editors, a 3D/CGI team and Skybug.ai, our in-house AI filmmaking studio. One team takes your film from the first idea to the final grade.",
+    "studio_button": "Talk to us",
+    "beliefs_label": "What we believe",
+    "beliefs_title": "Three rules, no exceptions.",
+    "beliefs": [
+      {
+        "title": "Story beats budget.",
+        "text": "A great idea on a phone beats a boring idea on a cinema camera."
+      },
+      {
+        "title": "Nobody skips good.",
+        "text": "People don't hate ads. They hate bad ones."
+      },
+      {
+        "title": "Future, but filmy.",
+        "text": "AI and CGI are tools. The story is still the hero."
+      }
+    ],
+    "clients_label": "Clients",
+    "clients_title": "From startups to big shots, we've filmed them all.",
+    "quote": "Looking for an AI filmmaking agency? Meet Skybug.ai.",
+    "quote_button": "Explore Skybug.ai"
+  },
+  "team": {
+    "members": [
+      {
+        "name": "Het Patel",
+        "role": "Founder · Filmmaker",
+        "line": "Writes it, directs it, and asks for one more take.",
+        "photo": "/assets/team/het.webp"
+      },
+      {
+        "name": "Rucha Chikani",
+        "role": "Co-founder",
+        "line": "Keeps the studio, the clients and the calendar moving.",
+        "photo": "/assets/team/rucha.webp"
+      },
+      {
+        "name": "Dev Panchal",
+        "role": "Chief Editor",
+        "line": "Finds the film hidden inside terabytes of footage.",
+        "photo": "/assets/team/dev.webp"
+      },
+      {
+        "name": "Rushee Shah",
+        "role": "Cinematographer · Photographer",
+        "line": "Lights it, frames it, shoots it. Stills or motion.",
+        "photo": "/assets/team/rushee.webp"
+      },
+      {
+        "name": "Helly Joshi",
+        "role": "Business Growth Partner · Business Development Executive",
+        "line": "Turns first calls into long partnerships.",
+        "photo": "/assets/team/helly.webp"
+      }
+    ]
+  },
+  "clients": {
+    "items": [
+      {
+        "name": "Zydus",
+        "logo": "/assets/logos/zydus.svg"
+      },
+      {
+        "name": "Torrent Pharma",
+        "logo": "/assets/logos/torrent.svg"
+      },
+      {
+        "name": "Emcure Pharma",
+        "logo": "/assets/logos/emcure.svg"
+      },
+      {
+        "name": "CosmoGuru",
+        "logo": "/assets/logos/cosmoguru.webp"
+      },
+      {
+        "name": "WAFF",
+        "logo": "/assets/logos/waff.svg"
+      },
+      {
+        "name": "Sairam Dave",
+        "logo": ""
+      },
+      {
+        "name": "IFFCO",
+        "logo": "/assets/logos/iffco.svg"
+      },
+      {
+        "name": "Amul",
+        "logo": "/assets/logos/amul.webp"
+      },
+      {
+        "name": "JaggyFit",
+        "logo": "/assets/logos/jaggyfit.webp"
+      },
+      {
+        "name": "JMC Paper Tech",
+        "logo": "/assets/logos/jmc.svg"
+      },
+      {
+        "name": "Sri Sathya Sai Heart Hospital",
+        "logo": "/assets/logos/saihospital.webp"
+      },
+      {
+        "name": "Solitech Solar",
+        "logo": "/assets/logos/solitech.svg"
+      },
+      {
+        "name": "Army Solar",
+        "logo": "/assets/logos/army.webp"
+      },
+      {
+        "name": "AISSHPRA Jewels",
+        "logo": "/assets/logos/aisshpra.svg"
+      },
+      {
+        "name": "Artham Oil",
+        "logo": ""
+      },
+      {
+        "name": "Adani Foundation",
+        "logo": "/assets/logos/adani.svg"
+      },
+      {
+        "name": "ShemarooMe",
+        "logo": "/assets/logos/shemaroo.svg"
+      },
+      {
+        "name": "Nine09",
+        "logo": ""
+      },
+      {
+        "name": "Lifestyle Sarees",
+        "logo": "/assets/logos/lifestyle.svg"
+      },
+      {
+        "name": "Information Department, Gujarat",
+        "logo": "/assets/logos/gujarat.webp"
+      },
+      {
+        "name": "VYO",
+        "logo": ""
+      },
+      {
+        "name": "Clear Premium Water",
+        "logo": ""
+      },
+      {
+        "name": "Pocari Sweat",
+        "logo": "/assets/logos/pocari.webp"
+      },
+      {
+        "name": "Neemtree Entertainment",
+        "logo": ""
+      },
+      {
+        "name": "IIM Ahmedabad",
+        "logo": "/assets/logos/iim.svg"
+      },
+      {
+        "name": "Zee Media",
+        "logo": "/assets/logos/zee.svg"
+      },
+      {
+        "name": "Somany",
+        "logo": "/assets/logos/somany.svg"
+      },
+      {
+        "name": "CEPT University",
+        "logo": "/assets/logos/cept.svg"
+      },
+      {
+        "name": "Unison Pharmaceuticals",
+        "logo": "/assets/logos/unison.svg"
+      },
+      {
+        "name": "Sayaji",
+        "logo": "/assets/logos/sayaji.svg"
+      },
+      {
+        "name": "CollegeBol",
+        "logo": "/assets/logos/collegebol.svg"
+      },
+      {
+        "name": "Hooko",
+        "logo": "/assets/logos/hooko.svg"
+      },
+      {
+        "name": "Super Moon",
+        "logo": "/assets/logos/supermoon.svg"
+      },
+      {
+        "name": "Sri Sathya Sai Sanjeevani Hospitals",
+        "logo": "/assets/logos/sanjeevani.svg"
+      },
+      {
+        "name": "str8bat",
+        "logo": "/assets/logos/str8bat.svg"
+      },
+      {
+        "name": "Dhanhar",
+        "logo": "/assets/logos/dhanhar.svg"
+      }
+    ]
+  },
+  "bts": {
+    "items": []
+  },
+  "contact": {
+    "label": "Contact",
+    "title": "Chalo, let's create something.",
+    "text": "Tell us what you need. We'll tell you how good it can look. Quotes are free.",
+    "name_label": "Your name",
+    "company_label": "Brand / company",
+    "need_label": "What do you need?",
+    "stage_label": "Where are you at?",
+    "stages": [
+      "Just exploring",
+      "Planning a campaign",
+      "Ready to shoot"
+    ],
+    "message_label": "Anything else?",
+    "message_hint": "Deadline, references, anything we should know",
+    "button": "Send brief on WhatsApp",
+    "note": "Opens WhatsApp with your brief typed out. Nothing goes until you hit send.",
+    "greeting": "Hi Skybug! Let’s create something.",
+    "faqs": [
+      {
+        "question": "How much does a video cost?",
+        "answer": "It depends on scope. Send us a brief and we'll quote within a day."
+      },
+      {
+        "question": "How long does it take?",
+        "answer": "Reels in days. Ad films in weeks. Long-form on a schedule we plan together."
+      },
+      {
+        "question": "Do you shoot outside Gujarat?",
+        "answer": "Yes. We shoot across India."
+      },
+      {
+        "question": "Do you handle social media too?",
+        "answer": "Yes. Strategy, monthly content, ads and reporting, all in-house."
+      },
+      {
+        "question": "Can you do it with AI?",
+        "answer": "Yes, and we'll tell you honestly when a real shoot is better."
+      }
+    ]
+  },
+  "seo": {
+    "base_url": "https://skybugfilms.com",
+    "og_image": "/assets/img/og.jpg",
+    "keywords": [
+      "AI filmmaking agency",
+      "AI film production India",
+      "AI ad agency Ahmedabad",
+      "AI video production Gujarat",
+      "Skybug.ai",
+      "video production house Ahmedabad",
+      "TVC production",
+      "corporate films",
+      "documentaries",
+      "music videos"
+    ],
+    "allow_indexing": true,
+    "google_verification": "",
+    "bing_verification": "",
+    "ga_id": "",
+    "pages": [
+      {
+        "page": "home",
+        "title": "Skybug Films · Video production & AI filmmaking, Ahmedabad",
+        "description": "Skybug Films is a video production house and AI filmmaking agency in Ahmedabad, Gujarat: TVCs, corporate films, documentaries, music videos and live shows.",
+        "og_image": "",
+        "noindex": false
+      },
+      {
+        "page": "work",
+        "title": "Our work: TVCs, corporate films, music videos | Skybug Films",
+        "description": "See Skybug Films’ work by format: TV and digital ads, corporate and factory films, music videos, live shows, social media and AI films made in Ahmedabad.",
+        "og_image": "",
+        "noindex": false
+      },
+      {
+        "page": "services",
+        "title": "Video production services in Ahmedabad | Skybug Films",
+        "description": "Fifteen services from one team: ad films, TV commercials, corporate films, music videos, documentaries, live shows, social media, CGI, AI films and 360° video.",
+        "og_image": "",
+        "noindex": false
+      },
+      {
+        "page": "skybug-ai",
+        "title": "Skybug.ai · AI filmmaking agency by Skybug Films",
+        "description": "Skybug.ai makes AI ads, AI product films and AI music videos for brands across India, directed by filmmakers with 10+ years behind a real camera.",
+        "og_image": "",
+        "noindex": false
+      },
+      {
+        "page": "about",
+        "title": "About our film crew in Ahmedabad | Skybug Films",
+        "description": "Meet the filmmakers, editors and storytellers behind Skybug Films, a video production house in Ahmedabad working across cinema, CGI and AI.",
+        "og_image": "",
+        "noindex": false
+      },
+      {
+        "page": "contact",
+        "title": "Contact Skybug Films · Get a free video quote",
+        "description": "Tell Skybug Films about your next film. Call or WhatsApp +91 83203 38296, email us, or visit our studio in Satellite, Ahmedabad. Quotes are free.",
+        "og_image": "",
+        "noindex": false
+      }
+    ],
+    "redirects": []
+  }
+}

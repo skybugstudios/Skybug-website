@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skybug Films</title>
+<meta name="claude:search" content="A black, cinematic website for a video production house. The hero is a full-screen field of glowing liquid light in Skybug yellow and amber that follows the cursor; below it a showreel grows to fill the screen, project frames float at different speeds, big numbers sit under a glowing line, and case studies slide past. Pages for Home, Work (TVC and DVC, documentaries, testimonials, music videos, live shows, corporate films, social media, behind the scenes), Skybug.ai (AI filmmaking), Services, About (team cards with viewfinder hover effects) and Contact, with slow 3D props, white client logos and a WhatsApp brief builder. Like an experience design studio or premium film company site.">
+<meta name="description" content="Skybug Films is a video production house and AI filmmaking agency in Ahmedabad, Gujarat. TVCs, DVCs, corporate films, documentaries, music videos, live shows, social media and AI films by Skybug.ai.">
+<meta name="keywords" content="AI filmmaking agency, AI film production India, AI ad agency Ahmedabad, AI video production Gujarat, Skybug.ai, video production house Ahmedabad, TVC production, corporate films, documentaries, music videos">
+<meta property="og:title" content="Skybug Films · Video production & AI filmmaking, Ahmedabad">
+<meta property="og:description" content="TVCs, corporate films, documentaries, music videos, live shows and AI films by Skybug.ai.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Skybug Films","alternateName":["Skybug.ai","Skybug Studios"],"url":"https://skybugfilms.com","email":"het@skybugfilms.com","telephone":"+91 83203 38296","address":{"@type":"PostalAddress","streetAddress":"1107, Sun Gravitas, near Shyamal Cross Road, Satellite","addressLocality":"Ahmedabad","postalCode":"380015","addressRegion":"Gujarat","addressCountry":"IN"},"founder":{"@type":"Person","name":"Het Patel"},"knowsAbout":["AI filmmaking","AI ad films","TV commercials","Corporate films","Documentaries","Music videos","Live show production","Social media marketing"],"sameAs":["https://instagram.com/skybug__studios","https://linkedin.com/company/skybugfilms"]}</script>
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: confident, cinematic, a little poetic; quiet wit, never jokey
+   IDEA: a dark theatre before the show: liquid stage light in Skybug yellow pools and drifts, then the films take the screen
+   PICTURE: full-screen WebGL light blobs that follow the cursor, a growing showreel, floating project frames, sliding case studies
+   COLOUR and TYPE: black #050505, white, Skybug yellow #FFC800, amber #FF9F1C, ember #FF5E1A; Urbanist geometric sans throughout
+   LAYOUT: hash-routed pages, generous black space, thin glowing dividers, white logo wall, footer with offices and links */
+:root{color-scheme:dark;--bg:#050505;--b2:#0d0d0d;--ink:#f5f4f0;--body:#c9c7c1;--mute:#8d8b85;--yel:#ffc800;--amb:#ff9f1c;--emb:#ff5e1a;--line:rgba(245,244,240,.12)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px;background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 18px/1.6 Urbanist,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:Urbanist,sans-serif;font-weight:500;line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h2{font-size:clamp(34px,4.6vw,64px)}
+a{color:inherit}.band{position:relative;padding:clamp(80px,10vw,150px) max(5vw,20px)}.wrap{max-width:1280px;margin:0 auto;position:relative}
+.lede{color:var(--body);font-size:clamp(18px,1.4vw,21px);font-weight:400;max-width:56ch;margin:18px 0 0}
+.lab{font-size:14px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--yel);margin:0 0 18px}
+.glowline{height:3px;border:0;margin:0;background:linear-gradient(90deg,transparent,var(--emb) 15%,var(--yel) 50%,var(--amb) 85%,transparent);box-shadow:0 0 24px rgba(255,200,0,.5)}
+.btn{display:inline-flex;align-items:center;gap:12px;min-height:52px;padding:14px 28px;border-radius:999px;font:600 16px Urbanist,sans-serif;text-decoration:none;border:1px solid rgba(245,244,240,.35);background:rgba(255,255,255,.04);color:var(--ink);cursor:pointer;transition:background .3s,color .3s,border-color .3s,box-shadow .3s}
+.btn:hover{border-color:var(--yel);box-shadow:0 0 30px -6px rgba(255,200,0,.6)}
+.btn.y{background:linear-gradient(120deg,var(--yel),var(--amb));border-color:transparent;color:#111}
+.btn i{font-style:normal;transition:transform .3s}.btn:hover i{transform:translateX(4px)}
+:focus-visible{outline:2px solid var(--yel);outline-offset:4px}
+.rv{opacity:0;transform:translateY(40px);transition:opacity 1s cubic-bezier(.2,.7,.2,1),transform 1.1s cubic-bezier(.2,.7,.2,1)}.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<style>
+.prog{position:fixed;top:0;left:0;height:2px;width:100%;background:linear-gradient(90deg,var(--emb),var(--yel),var(--amb));transform-origin:0 50%;transform:scaleX(0);z-index:60}
+.curtain{position:fixed;inset:0;z-index:80;background:radial-gradient(circle at 50% 50%,#2a1a00,#050505 70%);opacity:0;pointer-events:none;display:grid;place-items:center}
+.curtain img{width:min(36vw,240px);opacity:.9}
+.curtain.run{animation:fade .8s ease}@keyframes fade{0%{opacity:0}40%,60%{opacity:1}100%{opacity:0}}
+nav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 20px;padding:18px max(5vw,20px);transition:background .4s,padding .4s,border-color .4s;border-bottom:1px solid transparent}
+nav.solid{background:rgba(5,5,5,.78);backdrop-filter:blur(16px);padding-block:10px;border-color:var(--line)}
+.logo{display:block;line-height:0}.logo img{height:44px;width:auto}
+nav ul{display:flex;flex-wrap:wrap;align-items:center;gap:4px;list-style:none;margin:0;padding:0}
+nav ul a{display:block;padding:10px 14px;text-decoration:none;font-weight:600;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:#dedcd6;transition:color .25s}
+nav ul a:hover,nav ul a[aria-current=page]{color:var(--yel)}
+nav .btn{min-height:42px;padding:8px 20px;margin-left:8px;text-transform:none;letter-spacing:0;font-size:15px;color:#111}
+@media(max-width:720px){nav .btn{display:none}.logo img{height:34px}nav ul a{padding:8px 8px;font-size:12px}}
+</style>
+<div class="prog" id="prog"></div>
+<div class="curtain" id="curtain" aria-hidden="true"><img src="logo-light.png" alt=""></div>
+<nav id="nav" aria-label="Main">
+  <a class="logo" href="#home"><img src="logo-light.png" alt="Skybug Films" width="103" height="44"></a>
+  <ul>
+    <li><a href="#work" data-nav="work">Work</a></li><li><a href="#services" data-nav="services">Services</a></li><li><a href="#skybug-ai" data-nav="skybug-ai">Skybug.ai</a></li><li><a href="#about" data-nav="about">About</a></li><li><a href="#contact" data-nav="contact">Contact</a></li>
+    <li><a class="btn y" href="#contact">Start a project</a></li>
+  </ul>
+</nav>
+
+<style>
+.page{display:none}.page.on{display:block}
+.hero{position:relative;height:100svh;min-height:560px;overflow:hidden;display:grid;place-items:center;text-align:center;background:#050505}
+#fluid{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero .fallback{position:absolute;inset:0;background:radial-gradient(circle at 25% 35%,rgba(255,200,0,.5),transparent 25%),radial-gradient(circle at 70% 60%,rgba(255,94,26,.45),transparent 25%),radial-gradient(circle at 55% 25%,rgba(255,159,28,.4),transparent 22%),#050505}
+.hero .veil{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(5,5,5,.25),rgba(5,5,5,.1) 45%,rgba(5,5,5,.5) 90%);pointer-events:none}
+.hero .in{position:relative;z-index:2;padding:0 max(5vw,20px)}
+.hero h1{font-size:clamp(40px,6.6vw,104px);font-weight:500;letter-spacing:-.025em;line-height:1.02;text-shadow:0 2px 40px rgba(0,0,0,.45)}
+.hero p{font-size:clamp(17px,1.6vw,22px);color:#efeee9;margin:18px auto 0;max-width:42ch;text-shadow:0 1px 20px rgba(0,0,0,.6)}
+.playr{display:inline-grid;place-items:center;width:84px;height:84px;margin-top:34px;border-radius:50%;background:rgba(255,255,255,.14);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.35);text-decoration:none;transition:transform .3s,background .3s}
+.playr:hover{transform:scale(1.08);background:var(--yel)}
+.playr:hover path{fill:#111}
+.hero .hint{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);z-index:2;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:rgba(245,244,240,.7)}
+</style>
+<main>
+<section class="page" data-page="home">
+  <header class="hero" id="hero">
+    <div class="fallback" aria-hidden="true"></div>
+    <canvas id="fluid" aria-hidden="true"></canvas>
+    <div class="veil" aria-hidden="true"></div>
+    <div class="in">
+      <h1>Ideating. Filming. Creating stories.</h1>
+      <p>Hello, we're Skybug Films. We make films people don't skip.</p>
+      <a class="playr" href="#reel" aria-label="Jump to the showreel"><svg width="26" height="26" viewBox="0 0 20 20"><path d="M6 3l11 7-11 7z" fill="#fff"/></svg></a>
+    </div>
+    <span class="hint">Move your cursor · scroll</span>
+  </header>
+
+<style>
+.reel-pin{position:relative;height:240vh}
+.reel-stick{position:sticky;top:0;height:100svh;overflow:hidden;display:grid;place-items:center}
+.reel{position:relative;width:100%;height:100%;overflow:hidden;background:#111;will-change:clip-path}
+.reel .yt{position:absolute;top:50%;left:50%;width:max(100vw,177.78vh);height:max(56.25vw,100vh);transform:translate(-50%,-50%);border:0;pointer-events:none}
+.shot{position:absolute;inset:0;opacity:0;animation:cyc 32s infinite;background:var(--g)}
+.shot::before{content:"";position:absolute;inset:-8%;background:inherit;animation:kb 9s ease-in-out infinite alternate}
+.shot::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 70% 30%,rgba(255,255,255,.18),transparent 55%),linear-gradient(transparent 55%,rgba(0,0,0,.6))}
+.shot span{position:absolute;left:max(5vw,20px);bottom:clamp(90px,12vh,140px);z-index:1;color:#fff}
+.shot b{display:block;font:500 clamp(40px,6vw,92px)/1 Urbanist,sans-serif;letter-spacing:-.02em}
+.shot small{display:block;font-size:16px;opacity:.85;margin-top:8px}
+@keyframes cyc{0%{opacity:0}2%,12.5%{opacity:1}14.5%,100%{opacity:0}}
+@keyframes kb{to{transform:scale(1.1) translate(2%,1%)}}
+.grain{position:absolute;inset:0;width:100%;height:100%;opacity:.06;mix-blend-mode:overlay;pointer-events:none;z-index:2}
+.reel .bar{position:absolute;left:max(5vw,20px);right:max(5vw,20px);bottom:clamp(40px,6vh,60px);z-index:3;display:flex;justify-content:space-between;color:#fff;font-size:13px;font-weight:600;letter-spacing:.1em;text-transform:uppercase}
+.reel .bar i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--yel);margin-right:10px;box-shadow:0 0 12px var(--yel);animation:bl 1.4s steps(2) infinite}@keyframes bl{50%{opacity:.25}}
+.reel .track{position:absolute;left:max(5vw,20px);right:max(5vw,20px);bottom:clamp(32px,5vh,48px);height:2px;background:rgba(255,255,255,.2);z-index:3}
+.reel .track b{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,var(--yel),var(--amb))}
+.reel-title{position:absolute;inset:0;display:grid;place-items:center;z-index:4;pointer-events:none;text-align:center}
+.reel-title h2{font-size:clamp(44px,7vw,120px);opacity:var(--o,1)}
+</style>
+  <section class="reel-pin" id="reel" aria-label="Showreel">
+    <div class="reel-stick"><div class="reel" id="reelBox">
+      <div id="shots"></div>
+      <canvas class="grain" id="grain" width="160" height="160" aria-hidden="true"></canvas>
+      <div class="reel-title"><h2 id="reelTitle">Showreel 2026</h2></div>
+      <div class="bar"><span><i></i>Now playing</span><span id="tc">00:00:00</span></div>
+      <div class="track"><b id="trk"></b></div>
+    </div></div>
+  </section>
+
+<style>
+.float{position:relative}
+.flset{position:relative;height:clamp(520px,72vh,780px);margin-top:20px}
+.float .intro{position:relative;z-index:2;text-align:right;margin-left:auto;max-width:640px;padding-top:clamp(40px,6vw,90px)}
+.float .intro h2{font-size:clamp(36px,4.4vw,62px)}
+.fl{position:absolute;display:block;border-radius:4px;overflow:hidden;background:var(--g);text-decoration:none;will-change:transform;box-shadow:0 30px 60px -30px rgba(0,0,0,.8)}
+.fl::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 70% 25%,rgba(255,255,255,.22),transparent 50%),linear-gradient(transparent 55%,rgba(0,0,0,.6))}
+.fl b{position:absolute;left:16px;bottom:14px;z-index:1;font:500 clamp(16px,1.5vw,22px)/1.1 Urbanist,sans-serif;color:#fff}
+.statement{position:relative;z-index:2;max-width:860px;padding-top:clamp(40px,6vw,90px)}
+.statement h2{font-size:clamp(30px,3.6vw,52px);font-weight:400}
+@media(max-width:820px){.flset{height:auto}.float .intro{text-align:left}.fl{position:relative;display:block;left:auto!important;top:auto!important;width:100%!important;aspect-ratio:16/9;margin-top:14px;transform:none!important}.flset{margin-top:30px}}
+</style>
+  <section class="band float" id="floatSec"><div class="wrap">
+    <div class="intro">
+      <p class="lab">Video production house · Ahmedabad</p>
+      <h2>A video production house.</h2>
+      <p class="lede" style="margin-left:auto">Crafting films that stop the scroll, move the room and sell the idea.</p>
+    </div>
+    <div class="flset" id="flset"></div>
+    <div class="statement">
+      <h2>For 10+ years we've written, shot, animated and generated films for brands that refuse to look like everyone else.</h2>
+      <p class="lede">Seamlessly blending cinema, CGI and AI, so the story always wins.</p>
+    </div>
+  </div></section>
+
+<style>
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:48px 24px;padding-top:clamp(60px,8vw,110px);text-align:center}
+.stat b{display:block;font:500 clamp(40px,4.6vw,68px)/1 Urbanist,sans-serif;letter-spacing:-.02em}
+.stat span{display:block;margin-top:12px;color:var(--mute);font-size:16px}
+@media(max-width:820px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+  <section class="band" style="padding-top:0"><hr class="glowline"><div class="wrap">
+    <div class="stats">
+      <div class="stat num"><b data-n="10" data-s="+">10+</b><span>years of filmmaking</span></div>
+      <div class="stat num"><b data-n="55" data-s="+">55+</b><span>brands, startups to big shots</span></div>
+      <div class="stat num"><b data-n="1200" data-s="+">1200+</b><span>pieces of content delivered</span></div>
+      <div class="stat num"><b data-n="15" data-s="">15</b><span>kinds of work, one team</span></div>
+    </div>
+  </div></section>
+
+<style>
+.cases{position:relative}
+.ctrack{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;gap:0}
+.ctrack::-webkit-scrollbar{display:none}
+.case{flex:0 0 100%;scroll-snap-align:start;padding:0 max(5vw,20px)}
+.case .in{max-width:1280px;margin:0 auto}
+.case h3{font-size:clamp(30px,3.4vw,48px);font-weight:500}
+.case .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 48px;margin:18px 0 28px;color:var(--body);font-size:17px}
+.case .cols p{margin:0}
+.case .img{display:block;aspect-ratio:21/9;border-radius:4px;background:var(--g);position:relative;overflow:hidden;text-decoration:none}
+.case .img::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 70% 30%,rgba(255,255,255,.22),transparent 50%),linear-gradient(transparent 60%,rgba(0,0,0,.5))}
+.case .img span{position:absolute;right:20px;bottom:18px;z-index:1;display:flex;align-items:center;gap:10px;font-weight:600;color:#fff}
+.case .img span i{width:46px;height:46px;border-radius:50%;background:var(--yel);display:grid;place-items:center;font-style:normal}
+.cnav{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:34px}
+.dots{display:flex;gap:8px}
+.dots button{width:30px;height:30px;padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center}
+.dots button::before{content:"";width:9px;height:9px;border-radius:2px;background:#3a3a3a;transition:background .3s,transform .3s}
+.dots button[aria-current=true]::before{background:var(--yel);transform:scale(1.3)}
+.arr{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;font:500 18px Urbanist,sans-serif}
+.arr:hover{border-color:var(--yel);color:var(--yel)}
+@media(max-width:720px){.case .cols{grid-template-columns:1fr}.case .img{aspect-ratio:16/10}}
+</style>
+  <section class="band" style="padding-inline:0;background:var(--b2)"><div class="wrap" style="padding:0 max(5vw,20px)">
+    <p class="lab">Selected work</p><h2>Judge us by the work.</h2>
+  </div>
+    <div class="cases" style="margin-top:48px">
+      <div class="ctrack" id="ctrack" tabindex="0" aria-label="Case studies"></div>
+      <div class="cnav"><button class="arr" id="cprev" type="button" aria-label="Previous project">←</button><div class="dots" id="cdots"></div><button class="arr" id="cnext" type="button" aria-label="Next project">→</button></div>
+    </div>
+    <div class="wrap" style="padding:0 max(5vw,20px);margin-top:56px;display:flex;gap:14px;flex-wrap:wrap;justify-content:center"><a class="btn" href="#work">Explore all work <i>→</i></a><a class="btn" href="#services">Explore our services <i>→</i></a></div>
+  </section>
+
+<style>
+.segs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;margin-top:44px;background:var(--line);border:1px solid var(--line)}
+.seg{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:30px;min-height:190px;padding:24px;background:var(--bg);text-decoration:none;overflow:hidden;transition:background .4s}
+.seg::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at var(--x,50%) var(--y,50%),rgba(255,200,0,.16),transparent 60%);opacity:0;transition:opacity .4s}
+.seg:hover::before{opacity:1}
+.seg small{position:relative;font-size:13px;font-weight:600;letter-spacing:.08em;color:var(--mute)}
+.seg b{position:relative;font:500 clamp(22px,2vw,30px)/1.1 Urbanist,sans-serif;transition:color .3s}
+.seg span{position:relative;font-size:15px;color:var(--mute)}
+.seg i{position:absolute;right:22px;top:20px;font-style:normal;color:var(--yel);opacity:0;transform:translate(-6px,6px);transition:opacity .3s,transform .3s}
+.seg:hover b{color:var(--yel)}.seg:hover i{opacity:1;transform:none}
+@media(max-width:1100px){.segs{grid-template-columns:repeat(2,minmax(0,1fr))}.seg{min-height:150px}}
+.aiband{position:relative;overflow:hidden;background:#000}
+.aiband .grid{position:absolute;left:-30%;right:-30%;bottom:-5%;height:75%;background-image:linear-gradient(rgba(255,200,0,.28) 1px,transparent 1px),linear-gradient(90deg,rgba(255,200,0,.28) 1px,transparent 1px);background-size:64px 64px;transform:perspective(500px) rotateX(60deg);transform-origin:50% 100%;-webkit-mask-image:linear-gradient(transparent,#000 70%);mask-image:linear-gradient(transparent,#000 70%);animation:gridmove 4s linear infinite;pointer-events:none}
+.aiband::after{content:"";position:absolute;right:8%;top:12%;width:min(40vw,520px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(255,200,0,.35),rgba(255,94,26,.12) 45%,transparent 70%);filter:blur(10px);pointer-events:none}
+@keyframes gridmove{to{background-position:0 64px}}
+.aiband .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:40px;align-items:end}
+.aiband h2 em{font-style:normal;background:linear-gradient(90deg,var(--yel),var(--amb),var(--emb));-webkit-background-clip:text;background-clip:text;color:transparent}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}.tags span{padding:7px 14px;border:1px solid rgba(255,200,0,.35);border-radius:999px;font-size:14px;color:#e9e6dd}
+@media(max-width:820px){.aiband .wrap{grid-template-columns:1fr}}
+</style>
+  <section class="band"><div class="wrap">
+    <div class="two"><div><p class="lab">Every kind of film</p><h2>Pick a format. See the proof.</h2></div><p class="lede">Each format has its own reel of work, so you can judge us on exactly what you need.</p></div>
+    <div class="segs" id="segs"></div>
+  </div></section>
+
+  <section class="band aiband"><div class="grid" aria-hidden="true"></div><div class="wrap">
+    <div><p class="lab">Skybug.ai · AI filmmaking</p><h2>Looking for an AI filmmaking agency? <em>Meet Skybug.ai.</em></h2>
+    <p class="lede">AI ads, AI product films and AI music videos, directed by filmmakers who have shot the real thing for 10+ years.</p>
+    <div class="tags"><span>AI TVCs</span><span>AI product films</span><span>AI music videos</span><span>Virtual sets</span><span>AI + live action</span></div></div>
+    <p><a class="btn y" href="#skybug-ai">Explore Skybug.ai <i>→</i></a></p>
+  </div></section>
+
+<style>
+.slist{list-style:none;margin:40px 0 0;padding:0;border-top:1px solid var(--line)}
+.slist a{display:grid;grid-template-columns:70px minmax(0,1fr) auto;gap:20px;align-items:baseline;padding:22px 0;border-bottom:1px solid var(--line);text-decoration:none;transition:padding .45s cubic-bezier(.2,.7,.2,1)}
+.slist a:hover{padding-left:16px}.slist a:hover .t{color:var(--yel)}
+.slist .n{font-size:14px;font-weight:600;color:var(--mute)}
+.slist .t{font:500 clamp(26px,3vw,42px)/1.05 Urbanist,sans-serif;transition:color .3s}
+.slist .d{font-size:15px;color:var(--mute);text-align:right;max-width:32ch}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,96px);align-items:end}
+@media(max-width:820px){.two{grid-template-columns:1fr}.slist a{grid-template-columns:44px minmax(0,1fr)}.slist .d{display:none}}
+</style>
+  <section class="band"><div class="wrap">
+    <div class="two"><div><p class="lab">Services</p><h2>Fifteen ways to make your brand look expensive.</h2></div><p class="lede">From a 15-second reel to a full-length film, a live show or a year of social media. One team, script to screen.</p></div>
+    <ul class="slist" id="homeServ"></ul>
+  </div></section>
+
+<style>
+.bts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:clamp(150px,15vw,220px);gap:12px;margin-top:40px}
+.bts figure{margin:0;border-radius:4px;overflow:hidden;position:relative;background:linear-gradient(160deg,#151515,#1f1f1f);display:grid;place-items:center;color:#5d5b56;font-size:13px;font-weight:600;letter-spacing:.1em}
+.bts figure img,.bts figure video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.bts figcaption{position:absolute;left:14px;bottom:12px;font-size:14px;font-weight:500;letter-spacing:0;color:#9a978f}
+.bts .w{grid-column:span 2}.bts .t{grid-row:span 2}
+.note{color:var(--mute);font-size:14px;margin:18px 0 0}
+@media(max-width:700px){.bts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+  <section class="band" style="background:var(--b2)"><div class="wrap">
+    <div class="two"><div><p class="lab">Behind the scenes</p><h2>Where the work gets made.</h2></div><p class="lede">Cranes, cables, long nights and a lot of “one more take”.</p></div>
+    <div class="bts bts-grid"></div>
+    <p class="note">Placeholder frames: these fill with Skybug's own BTS photos and videos.</p>
+  </div></section>
+
+<style>
+.logos{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;margin-top:44px;border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.logos div{display:grid;place-items:center;height:clamp(96px,9vw,128px);padding:18px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);transition:background .4s}
+.logos div:hover{background:radial-gradient(circle,rgba(255,200,0,.14),transparent 70%)}
+.logos img{max-width:74%;max-height:58px;width:auto;height:auto;opacity:.88;transition:opacity .3s,transform .3s}
+.logos div:hover img{opacity:1;transform:scale(1.06)}
+.logos .wm{font:700 clamp(13px,1.15vw,17px)/1.15 Urbanist,sans-serif;letter-spacing:.06em;text-transform:uppercase;text-align:center;color:#d9d7d1;opacity:.8;transition:opacity .3s,color .3s}
+.logos div:hover .wm{opacity:1;color:#fff}
+@media(max-width:900px){.logos{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:560px){.logos{grid-template-columns:repeat(3,minmax(0,1fr))}.logos img{max-height:38px}}
+</style>
+  <section class="band"><div class="wrap">
+    <div class="two"><div><p class="lab">Clients</p><h2>Brands that trusted us with the camera.</h2></div><p class="lede">55+ brands across pharma, agriculture, energy, media, healthcare, government and entertainment.</p></div>
+    <div class="logos logo-grid"></div>
+  </div></section>
+
+<style>
+.quote{position:relative;overflow:hidden;text-align:center;padding:clamp(110px,14vw,200px) max(5vw,20px);background:radial-gradient(ellipse at 30% 60%,rgba(255,94,26,.28),transparent 50%),radial-gradient(ellipse at 70% 35%,rgba(255,200,0,.25),transparent 50%),#080808}
+.quote blockquote{margin:0 auto;max-width:24ch;font:400 clamp(32px,4.2vw,60px)/1.15 Urbanist,sans-serif;letter-spacing:-.015em}
+.cta{text-align:center}
+.cta h2{font-size:clamp(44px,7vw,110px)}
+.cta .lede{margin:20px auto 34px}
+</style>
+  <section class="quote"><blockquote>We don't just make videos. We make the moment people stop scrolling.</blockquote></section>
+  <section class="band cta"><div class="wrap">
+    <p class="lab">Explore with us</p>
+    <h2>Chalo, let's create something.</h2>
+    <p class="lede">We can do much more together. Tell us about your next film.</p>
+    <a class="btn y" href="#contact">Contact us <i>→</i></a>
+  </div></section>
+</section>
+
+<style>
+.phead{position:relative;overflow:hidden;padding-top:clamp(140px,16vw,200px);padding-bottom:clamp(56px,7vw,96px);background:radial-gradient(ellipse at 85% 20%,rgba(255,200,0,.16),transparent 45%),radial-gradient(ellipse at 60% 90%,rgba(255,94,26,.12),transparent 45%),var(--bg)}
+.hgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(20px,4vw,56px);align-items:center}
+.phead h1{font-size:clamp(46px,6.6vw,100px);font-weight:500;letter-spacing:-.03em;line-height:1}
+.st3d{position:relative;height:clamp(240px,30vw,420px);pointer-events:none}
+.st3d canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity 1.2s}.st3d canvas.on{opacity:1}
+.jump{display:flex;flex-wrap:wrap;gap:8px;margin-top:30px}
+.chip{min-height:44px;padding:9px 18px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--ink);font:500 15px Urbanist,sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;transition:border-color .25s,background .25s,color .25s}
+.chip:hover{border-color:var(--yel)}.chip[aria-pressed=true]{background:var(--yel);color:#111;border-color:var(--yel)}
+.wgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 24px;margin-top:40px}
+.wcard{display:block;text-decoration:none}
+.wcard .th{display:block;aspect-ratio:16/10;border-radius:4px;overflow:hidden;position:relative}
+.wcard .th i{position:absolute;inset:0;background:var(--g);transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
+.wcard .th i::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 70% 25%,rgba(255,255,255,.2),transparent 50%)}
+.wcard:hover .th i{transform:scale(1.05)}
+.wcard h3{font-size:clamp(24px,2.4vw,34px);margin-top:16px}
+.wcard p{margin:6px 0 0;color:var(--mute);font-size:16px}
+.wcard small{color:var(--yel);font-weight:600;font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+.deliv{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:22px;font-size:15px;color:var(--mute)}.deliv span::before{content:"— "}
+.empty{color:var(--mute)}
+.wsec+.wsec{border-top:1px solid var(--line)}
+.wgrid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.wcard .th .pl{position:absolute;inset:0;display:grid;place-items:center;z-index:1}
+.wcard .th .pl b{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.14);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.3);color:#fff;font-size:18px;transition:background .3s,color .3s,transform .3s}
+.wcard:hover .th .pl b{background:var(--yel);color:#111;transform:scale(1.08)}
+.wcard.soon .th i{background:repeating-linear-gradient(135deg,#121212 0 14px,#161616 14px 28px)}
+.wcard.soon .th .pl b{width:auto;height:auto;border-radius:999px;padding:8px 16px;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;background:transparent;border-color:rgba(255,200,0,.4);color:var(--yel)}
+.wcard .th{clip-path:inset(0 0 0 0)}.wcard.rv:not(.in) .th{clip-path:inset(0 0 100% 0)}.wcard.rv .th{transition:clip-path 1.1s cubic-bezier(.2,.7,.2,1)}
+@media(max-width:1000px){.wgrid.three{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.wgrid.three{grid-template-columns:1fr}}
+@media(max-width:860px){.hgrid{grid-template-columns:1fr}.st3d{height:220px}.wgrid{grid-template-columns:1fr}}
+</style>
+<section class="page" data-page="work">
+  <header class="phead band"><div class="wrap hgrid">
+    <div><p class="lab">The work</p><h1>Proof we don't just talk.</h1><p class="lede">Every format we make, with its own reel. Jump to what you need.</p>
+    <div class="jump" id="wjump" role="navigation" aria-label="Work sections"></div></div>
+    <div class="st3d" data-slot="work" aria-hidden="true"></div>
+  </div></header>
+  <div id="wsecs"></div>
+  <section class="band" id="sec-bts" style="background:var(--b2)"><div class="wrap">
+    <div class="two"><div><p class="lab" id="btsNum">Behind the scenes</p><h2>The work behind the work.</h2></div><p class="lede">Shoot days, sets and the crew that makes it happen.</p></div>
+    <div class="bts bts-grid"></div>
+    <p class="note">Placeholder frames: these fill with Skybug's own BTS photos and videos.</p>
+  </div></section>
+  <section class="quote"><blockquote>Your brand could be next. Let's put your story on this page.</blockquote><p style="margin-top:34px"><a class="btn y" href="#contact">Start a project <i>→</i></a></p></section>
+</section>
+
+<style>
+.svc{display:grid;grid-template-columns:90px minmax(0,1.1fr) minmax(0,1fr);gap:16px 40px;padding:32px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.svc .n{font-size:14px;font-weight:600;color:var(--mute)}
+.svc h3{font-size:clamp(28px,3.2vw,46px)}
+.svc p{margin:0;color:var(--body)}.svc small{display:block;margin-top:8px;color:var(--mute);font-size:15px}
+.steps{list-style:none;margin:48px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));counter-reset:s;border-top:1px solid var(--line)}
+.steps li{padding:30px 28px 30px 0;counter-increment:s;border-bottom:1px solid var(--line)}
+.steps li::before{content:"0" counter(s);font-size:14px;font-weight:700;color:var(--yel)}
+.steps b{display:block;font:500 28px/1.1 Urbanist,sans-serif;margin:10px 0 6px}.steps span{color:var(--body);font-size:16px}
+@media(max-width:820px){.svc{grid-template-columns:44px minmax(0,1fr)}.svc>div:last-child{grid-column:2}.steps{grid-template-columns:1fr}}
+</style>
+<section class="page" data-page="services">
+  <header class="phead band"><div class="wrap hgrid">
+    <div><p class="lab">Services</p><h1>What we make.</h1><p class="lede">From a 15-second reel to a full-length film, a live show or a year of social media. One team, script to screen.</p></div>
+    <div class="st3d" data-slot="services" aria-hidden="true"></div>
+  </div></header>
+  <section class="band" style="padding-top:20px"><div class="wrap" id="svcList" style="border-top:1px solid var(--line)"></div></section>
+  <hr class="glowline">
+  <section class="band"><div class="wrap">
+    <p class="lab">Process</p><h2>How a Skybug film happens.</h2>
+    <ol class="steps">
+      <li><b>The brief</b><span>A call, a WhatsApp, a voice note. We listen first.</span></li>
+      <li><b>Strategy &amp; script</b><span>The idea, the words and the storyboard, agreed before a light goes on.</span></li>
+      <li><b>Pre-production</b><span>Casting, locations, schedules and the shot list.</span></li>
+      <li><b>The shoot</b><span>Cinema cameras, drones, rigs and a crew that's done it 1200+ times.</span></li>
+      <li><b>Post</b><span>Edit, colour, CGI, AI and sound, polished until it's ready.</span></li>
+      <li><b>Release</b><span>Delivered for every screen, and pushed where your audience lives.</span></li>
+    </ol>
+  </div></section>
+  <section class="quote"><blockquote>Not sure which one you need? That's what the first call is for.</blockquote><p style="margin-top:34px"><a class="btn y" href="#contact">Book a free call <i>→</i></a></p></section>
+</section>
+
+<style>
+.ailist{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;margin-top:44px;background:var(--line);border:1px solid var(--line)}
+.ailist div{padding:30px 26px;background:var(--bg)}
+.ailist small{font-size:13px;font-weight:700;color:var(--yel);letter-spacing:.08em}
+.ailist h3{font-size:clamp(24px,2.2vw,32px);margin:14px 0 10px}.ailist p{margin:0;color:var(--body);font-size:16px}
+.why{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 60px;margin-top:40px}
+.why div{border-top:1px solid var(--line);padding-top:20px}.why b{display:block;font:500 24px/1.2 Urbanist,sans-serif;margin-bottom:8px}.why p{margin:0;color:var(--body)}
+@media(max-width:860px){.ailist,.why{grid-template-columns:1fr}}
+</style>
+<section class="page" data-page="skybug-ai">
+  <header class="phead band"><div class="wrap hgrid">
+    <div><p class="lab">Skybug.ai · AI filmmaking agency</p><h1>AI films, directed by filmmakers.</h1><p class="lede">Skybug.ai is the AI film studio of Skybug Films, Ahmedabad. We make AI ads, product films and music videos for brands across India, with the craft of 10+ years behind a real camera.</p>
+    <p style="margin-top:30px;display:flex;gap:12px;flex-wrap:wrap"><a class="btn y" href="#contact">Start an AI project <i>→</i></a><a class="btn" href="#ai-showcase">See the AI work <i>→</i></a></p></div>
+    <div class="st3d" data-slot="skybug-ai" aria-hidden="true"></div>
+  </div></header>
+  <section class="band" style="padding-top:20px"><div class="wrap">
+    <div class="two"><div><p class="lab">What we make with AI</p><h2>Anything a camera can't reach.</h2></div><p class="lede">Impossible locations, products in motion, worlds built from a script. Every frame is directed, edited, scored and graded by our team.</p></div>
+    <div class="ailist">
+      <div><small>01</small><h3>AI TVCs &amp; ad films</h3><p>Broadcast and digital ads made with generative video, at a fraction of a full shoot's time.</p></div>
+      <div><small>02</small><h3>AI product films</h3><p>Your product in any setting, any light, any scale, without building a set.</p></div>
+      <div><small>03</small><h3>AI music videos</h3><p>Visual worlds for songs, from devotional to techno, cut to the beat.</p></div>
+      <div><small>04</small><h3>AI + live action</h3><p>Real actors on green screen inside AI-built stadiums, cities and skies.</p></div>
+      <div><small>05</small><h3>AI characters &amp; mascots</h3><p>Consistent characters and brand mascots across a whole campaign.</p></div>
+      <div><small>06</small><h3>Pitch &amp; concept films</h3><p>See the film before you commit to the shoot. Perfect for approvals.</p></div>
+    </div>
+  </div></section>
+  <hr class="glowline">
+  <section class="band" id="ai-showcase"><div class="wrap">
+    <div class="two"><div><p class="lab">AI showcase</p><h2>Made with Skybug.ai.</h2></div><p class="lede">A selection of our AI films and ads.</p></div>
+    <div class="wgrid three" id="aiGrid"></div>
+  </div></section>
+  <section class="band" style="background:var(--b2)"><div class="wrap">
+    <p class="lab">Why Skybug.ai</p><h2>AI is the tool. Filmmaking is the skill.</h2>
+    <div class="why">
+      <div><b>Filmmakers first</b><p>Script, shot design, edit, sound and grade come from a team that shoots real films every week.</p></div>
+      <div><b>Natural, not "AI-looking"</b><p>Real camera moves, real light and consistent faces, products and locations from shot to shot.</p></div>
+      <div><b>Faster and lighter</b><p>No location hunt, no set build, no weather delays. Weeks become days.</p></div>
+      <div><b>Honest advice</b><p>If a real shoot will work better, we'll tell you, and we can do that too.</p></div>
+    </div>
+    <ol class="steps">
+      <li><b>Brief</b><span>What the film must do, and for whom.</span></li>
+      <li><b>Script &amp; look</b><span>Story, style frames and a shot-by-shot plan.</span></li>
+      <li><b>Generate &amp; direct</b><span>Images, motion and characters, shot by shot.</span></li>
+      <li><b>Edit &amp; sound</b><span>Cut, voice, music and sound design.</span></li>
+      <li><b>Grade &amp; finish</b><span>Colour, upscale and clean-up for every screen.</span></li>
+      <li><b>Deliver</b><span>TV, YouTube, reels and ad formats.</span></li>
+    </ol>
+  </div></section>
+  <section class="band"><div class="wrap two" style="align-items:start">
+    <div><p class="lab">FAQ</p><h2>Questions about AI films.</h2></div>
+    <div>
+      <details><summary>Is an AI film cheaper than a shoot?</summary><p>Usually yes, because there is no crew, set or location. It depends on length and detail, so send a brief for a quote.</p></details>
+      <details><summary>How long does an AI ad take?</summary><p>Most AI ads take days, not weeks, from approved script to final film.</p></details>
+      <details><summary>Can you use our real product or people?</summary><p>Yes. We build from your product photos and can mix AI scenes with a real shoot.</p></details>
+      <details><summary>Do you work outside Gujarat?</summary><p>Yes. Skybug.ai works with brands across India and abroad.</p></details>
+    </div>
+  </div></section>
+  <section class="quote"><blockquote>Films made by machines? With humans holding the leash.</blockquote><p style="margin-top:34px"><a class="btn y" href="#contact">Talk to Skybug.ai <i>→</i></a></p></section>
+</section>
+
+<style>
+.team{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px;margin-top:48px;perspective:1100px}
+.mem{position:relative;outline:none}
+.mem:nth-child(even){margin-top:70px}
+.mem .card{position:relative;aspect-ratio:4/5;border-radius:6px;overflow:hidden;background:radial-gradient(circle at 50% 30%,#2a2a2a,#0d0d0d 70%);transform:rotateX(var(--rx,0)) rotateY(var(--ry,0));transform-style:preserve-3d;transition:transform .5s cubic-bezier(.2,.7,.2,1),box-shadow .5s}
+.mem .card::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at var(--x,50%) var(--y,40%),rgba(255,200,0,.45),rgba(255,94,26,.18) 30%,transparent 62%);opacity:0;transition:opacity .5s;z-index:0}
+.mem .mq{position:absolute;left:0;top:18%;white-space:nowrap;font:700 clamp(60px,7vw,110px)/1 Urbanist,sans-serif;letter-spacing:-.02em;color:transparent;-webkit-text-stroke:1px rgba(255,200,0,.45);opacity:0;transition:opacity .5s;z-index:0;animation:mq 9s linear infinite paused}
+@keyframes mq{to{transform:translateX(-50%)}}
+.mem img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;z-index:1;filter:grayscale(1) contrast(1.05) brightness(.9);transform:scale(1.02);transition:filter .6s,transform .8s cubic-bezier(.2,.7,.2,1)}
+.mem .card::after{content:"";position:absolute;inset:0;z-index:2;background:linear-gradient(transparent 55%,rgba(0,0,0,.85))}
+.vf{position:absolute;inset:14px;z-index:3;pointer-events:none}
+.vf i{position:absolute;width:22px;height:22px;border:2px solid var(--yel);opacity:0;transition:opacity .35s,transform .45s cubic-bezier(.2,.7,.2,1)}
+.vf i:nth-child(1){left:0;top:0;border-right:0;border-bottom:0;transform:translate(-10px,-10px)}
+.vf i:nth-child(2){right:0;top:0;border-left:0;border-bottom:0;transform:translate(10px,-10px)}
+.vf i:nth-child(3){left:0;bottom:0;border-right:0;border-top:0;transform:translate(-10px,10px)}
+.vf i:nth-child(4){right:0;bottom:0;border-left:0;border-top:0;transform:translate(10px,10px)}
+.rec{position:absolute;top:16px;left:44px;right:44px;z-index:3;display:flex;justify-content:space-between;font:700 11px/1 Urbanist,sans-serif;letter-spacing:.12em;color:#fff;opacity:0;transition:opacity .35s}
+.rec b{display:inline-flex;align-items:center;gap:6px}.rec b::before{content:"";width:7px;height:7px;border-radius:50%;background:#ff3b30;animation:bl 1s steps(2) infinite}
+.mem .who{position:absolute;left:18px;right:18px;bottom:16px;z-index:3}
+.mem h3{font-size:clamp(20px,1.7vw,26px);font-weight:600}
+.mem .role{display:block;margin-top:6px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--yel);line-height:1.35}
+.mem p{margin:14px 2px 0;color:var(--mute);font-size:15px;line-height:1.45;transition:color .4s}
+.mem:hover .card,.mem:focus-within .card{box-shadow:0 30px 70px -30px rgba(255,159,28,.6)}
+.mem:hover .card::before,.mem:hover .mq,.mem:hover .vf i,.mem:hover .rec{opacity:1}
+.mem:hover .mq{animation-play-state:running}
+.mem:hover .vf i{transform:none}
+.mem:hover img{filter:grayscale(1) contrast(1.12) brightness(1.06);transform:scale(1.07)}
+.mem:hover p{color:var(--body)}
+.mem .ini{position:absolute;inset:0;z-index:1;display:grid;place-items:center;font:600 64px Urbanist,sans-serif;color:#3a3a3a}
+.beliefs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,48px);margin-top:48px}
+.belief{border-top:1px solid var(--line);padding-top:22px}.belief h3{font-size:clamp(26px,2.4vw,34px);margin-bottom:10px}.belief p{margin:0;color:var(--body)}
+@media(max-width:1100px){.team{grid-template-columns:repeat(3,minmax(0,1fr))}.mem:nth-child(even){margin-top:0}.mem:nth-child(3n+2){margin-top:50px}}
+@media(max-width:640px){.team{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.mem:nth-child(3n+2){margin-top:0}.mem:nth-child(even){margin-top:40px}.mem p{display:none}.rec{left:36px;right:36px}}
+@media(max-width:820px){.beliefs{grid-template-columns:1fr}}
+</style>
+<section class="page" data-page="about">
+  <header class="phead band"><div class="wrap hgrid">
+    <div><p class="lab">About</p><h1>The people behind the frame.</h1><p class="lede">A small, sharp team of filmmakers, editors and storytellers in Ahmedabad. For 10+ years we've written, shot, edited and generated films for brands that refuse to look ordinary.</p></div>
+    <div class="st3d" data-slot="about" aria-hidden="true"></div>
+  </div></header>
+  <section class="band" style="padding-top:20px"><div class="wrap">
+    <div class="two"><div><p class="lab">The team</p><h2>Meet the crew.</h2></div><p class="lede">Hover over a face to roll camera.</p></div>
+    <div class="team" id="team"></div>
+  </div></section>
+  <hr class="glowline">
+  <section class="band"><div class="wrap">
+    <div class="two"><div><p class="lab">Skybug Films</p><h2>Cinema, CGI and AI under one roof.</h2></div><div><p class="lede">Skybug brings together directors, cinematographers, editors, a 3D/CGI team and Skybug.ai, our in-house AI filmmaking studio. One team takes your film from the first idea to the final grade.</p><p style="margin-top:26px"><a class="btn y" href="#contact">Talk to us <i>→</i></a></p></div></div>
+    <p class="lab" style="margin-top:80px">What we believe</p><h2>Three rules, no exceptions.</h2>
+    <div class="beliefs">
+      <div class="belief"><h3>Story beats budget.</h3><p>A great idea on a phone beats a boring idea on a cinema camera.</p></div>
+      <div class="belief"><h3>Nobody skips good.</h3><p>People don't hate ads. They hate bad ones.</p></div>
+      <div class="belief"><h3>Future, but filmy.</h3><p>AI and CGI are tools. The story is still the hero.</p></div>
+    </div>
+  </div></section>
+  <section class="band" style="background:var(--b2)"><div class="wrap">
+    <p class="lab">Clients</p><h2>From startups to big shots, we've filmed them all.</h2>
+    <div class="logos logo-grid"></div>
+  </div></section>
+  <section class="quote"><blockquote>Looking for an AI filmmaking agency? Meet Skybug.ai.</blockquote><p style="margin-top:34px"><a class="btn y" href="#skybug-ai">Explore Skybug.ai <i>→</i></a></p></section>
+</section>
+
+<style>
+.brief{border-top:1px solid var(--line);padding-top:8px}
+.brief label,.brief .lb{display:block;font-weight:600;margin:24px 0 10px;font-size:16px}
+.brief input,.brief textarea{width:100%;font:18px Urbanist,sans-serif;color:var(--ink);background:transparent;border:0;border-bottom:1px solid rgba(245,244,240,.3);padding:10px 0;min-height:48px;border-radius:0}
+.brief input:focus,.brief textarea:focus{outline:none;border-bottom:2px solid var(--yel)}
+.brief textarea{min-height:100px;resize:vertical}.pills{display:flex;flex-wrap:wrap;gap:8px}
+.brief .chip{min-height:40px;padding:7px 14px;font-size:14px}
+.brief .send{margin-top:30px}
+.info p{margin:0 0 26px}.info small{display:block;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-bottom:4px}.info a{font:500 clamp(22px,2.2vw,30px)/1.2 Urbanist,sans-serif;text-decoration:none;transition:color .3s}.info a:hover{color:var(--yel)}
+details{border-bottom:1px solid var(--line);padding:20px 0}summary{cursor:pointer;font:500 22px/1.3 Urbanist,sans-serif;list-style:none;display:flex;justify-content:space-between;gap:16px}
+summary::after{content:"+";color:var(--yel);font-size:26px;line-height:1;transition:transform .3s}details[open] summary::after{transform:rotate(45deg)}details p{color:var(--body);margin:10px 0 0}
+</style>
+<section class="page" data-page="contact">
+  <header class="phead band"><div class="wrap hgrid">
+    <div><p class="lab">Contact</p><h1>Chalo, let's create something.</h1><p class="lede">Tell us what you need. We'll tell you how good it can look. Quotes are free.</p></div>
+    <div class="st3d" data-slot="contact" aria-hidden="true"></div>
+  </div></header>
+  <section class="band" style="padding-top:20px"><div class="wrap two" style="align-items:start">
+    <form class="brief" id="brief">
+      <label for="nm">Your name</label><input id="nm" autocomplete="name">
+      <label for="co">Brand / company</label><input id="co">
+      <span class="lb" id="pl">What do you need?</span><div class="pills" id="pills" role="group" aria-labelledby="pl"></div>
+      <span class="lb" id="bl">Where are you at?</span><div class="pills" id="budget" role="group" aria-labelledby="bl"></div>
+      <label for="msg">Anything else?</label><textarea id="msg" placeholder="Deadline, references, anything we should know"></textarea>
+      <a class="btn y send" id="send" href="https://wa.me/918320338296">Send brief on WhatsApp <i>→</i></a>
+      <p class="note">Opens WhatsApp with your brief typed out. Nothing goes until you hit send.</p>
+    </form>
+    <div>
+      <div class="info">
+        <p><small>Studio</small>1107, Sun Gravitas, near Shyamal Cross Road, Satellite, Ahmedabad 380015</p>
+        <p><small>Email</small><a href="mailto:het@skybugfilms.com">het@skybugfilms.com</a></p>
+        <p><small>Phone / WhatsApp</small><a href="https://wa.me/918320338296">+91 83203 38296</a></p>
+        <p><small>Instagram</small><a href="https://instagram.com/skybug__studios">@skybug__studios</a></p>
+      </div>
+      <details><summary>How much does a video cost?</summary><p>It depends on scope. Send us a brief and we'll quote within a day.</p></details>
+      <details><summary>How long does it take?</summary><p>Reels in days. Ad films in weeks. Long-form on a schedule we plan together.</p></details>
+      <details><summary>Do you shoot outside Gujarat?</summary><p>Yes. We shoot across India.</p></details>
+      <details><summary>Do you handle social media too?</summary><p>Yes. Strategy, monthly content, ads and reporting, all in-house.</p></details>
+      <details><summary>Can you do it with AI?</summary><p>Yes, and we'll tell you honestly when a real shoot is better.</p></details>
+    </div>
+  </div></section>
+</section>
+
+<section class="page" data-page="lost">
+  <header class="phead band"><div class="wrap hgrid">
+    <div><p class="lab">404</p><h1>This scene didn't make the final cut.</h1><p style="margin-top:30px"><a class="btn y" href="#home">Back to home <i>→</i></a></p></div>
+    <div class="st3d" data-slot="lost" aria-hidden="true"></div>
+  </div></header>
+</section>
+</main>
+
+<style>
+footer{border-top:1px solid var(--line);padding:72px max(5vw,20px) 32px;font-size:16px;color:var(--mute);background:var(--bg)}
+.fgrid{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr));gap:32px}
+footer .flogo{width:170px;height:auto;margin-bottom:18px}
+footer h3{color:var(--ink);font-size:clamp(24px,2.4vw,34px);margin-bottom:10px}
+footer .small{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#6d6b66;margin:0 0 10px}
+footer ul{list-style:none;margin:0;padding:0}footer li a{display:inline-block;padding:5px 0;text-decoration:none;color:var(--ink);transition:color .2s}footer li a:hover{color:var(--yel)}
+.legal{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-top:56px;padding-top:18px;border-top:1px solid var(--line);font-size:14px}
+@media(max-width:720px){.fgrid{grid-template-columns:1fr 1fr}.fgrid>div:first-child{grid-column:1/-1}}
+</style>
+<footer><div class="wrap">
+  <div class="fgrid">
+    <div><img class="flogo" src="logo-light.png" alt="Skybug Films" loading="lazy" width="170" height="73"><h3>We make films people don't skip.</h3></div>
+    <div><p class="small">Studio</p><ul><li>Ahmedabad, India</li><li><a href="#work">Work</a></li><li><a href="#services">Services</a></li><li><a href="#about">About</a></li></ul></div>
+    <div><p class="small">Follow</p><ul><li><a href="https://youtu.be/Zp5-TKsk9n4">YouTube</a></li><li><a href="https://instagram.com/skybug__studios">Instagram</a></li><li><a href="https://linkedin.com/company/skybugfilms">LinkedIn</a></li></ul></div>
+    <div><p class="small">Say hello</p><ul><li><a href="mailto:het@skybugfilms.com">het@skybugfilms.com</a></li><li><a href="https://wa.me/918320338296">WhatsApp</a></li></ul></div>
+  </div>
+  <div class="legal"><span>© 2026 Skybug Films. All rights reserved.</span><span>Made in Ahmedabad.</span></div>
+</div></footer>
+
+<script>
+{
+const IG='https://instagram.com/skybug__studios',YT='Zp5-TKsk9n4';
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const two=n=>String(n).padStart(2,'0');
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+let mx=innerWidth/2,my=innerHeight/2,curPage='';
+addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY},{passive:true});
+
+/* ---------- hero: glowing liquid light (WebGL fragment shader, no library) ---------- */
+(function fluid(){
+  const cv=$('#fluid');const gl=cv.getContext('webgl',{antialias:false,premultipliedAlpha:false});
+  if(!gl){cv.remove();return}
+  const vs='attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+  const fs=`precision highp float;uniform vec2 r;uniform float t;uniform vec2 m;
+  vec3 pal(float i){i=mod(i,4.);if(i<1.)return vec3(1.,.78,0.);if(i<2.)return vec3(1.,.47,.08);if(i<3.)return vec3(1.,.92,.55);return vec3(1.,.33,.07);}
+  void main(){vec2 uv=(gl_FragCoord.xy-.5*r)/r.y;vec3 col=vec3(0.);float f=0.;
+    for(int i=0;i<9;i++){float fi=float(i);
+      vec2 c=vec2(sin(t*.17*(1.+fi*.13)+fi*1.7)*.75*r.x/r.y,cos(t*.21*(1.+fi*.09)+fi*2.3)*.42);
+      float rad=.12+.05*sin(fi*3.1+t*.4);
+      float d=length(uv-c);float g=rad*rad/(d*d+.0006);
+      col+=pal(fi)*min(pow(g,1.5),1.4)*1.05;f+=g;}
+    vec2 mm=(m-.5*r)/r.y;float dm=length(uv-mm);float gm=.018/(dm*dm+.0009);col+=vec3(1.,.7,.1)*min(pow(gm,1.2),1.6)*.8;f+=gm;
+    col=1.-exp(-col*1.5);col*=1.-.25*length(uv*vec2(.6,1.));gl_FragColor=vec4(col,1.);}`;
+  const sh=(type,src)=>{const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);return s};
+  const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);
+  if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){cv.remove();return}
+  gl.useProgram(pr);
+  const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+  const loc=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+  const ur=gl.getUniformLocation(pr,'r'),ut=gl.getUniformLocation(pr,'t'),um=gl.getUniformLocation(pr,'m');
+  const hero=$('#hero');let vis=true,sm=[innerWidth/2,innerHeight/2];
+  new IntersectionObserver(es=>{vis=es[0].isIntersecting}).observe(hero);
+  const dpr=Math.min(devicePixelRatio,innerWidth<720?1:1.25)*.6;
+  const size=()=>{cv.width=Math.round(cv.clientWidth*dpr);cv.height=Math.round(cv.clientHeight*dpr);gl.viewport(0,0,cv.width,cv.height)};
+  const fro=new ResizeObserver(size);fro.observe(cv);size();
+  const t0=performance.now();let drawn=false;
+  (function loop(){requestAnimationFrame(loop);if(!vis||document.hidden||curPage!=='home')return;
+    const r=cv.getBoundingClientRect();sm[0]+=(mx-sm[0])*.06;sm[1]+=(my-sm[1])*.06;
+    gl.uniform2f(ur,cv.width,cv.height);gl.uniform1f(ut,calm?20:(performance.now()-t0)/1000);
+    gl.uniform2f(um,(sm[0]-r.left)*dpr,(r.bottom-sm[1])*dpr);gl.drawArrays(gl.TRIANGLES,0,3);if(!drawn){drawn=true;hero.querySelector('.fallback').style.display='none'}})();
+})();
+
+/* ---------- content ---------- */
+const services=[
+ ['Ad Films','Thirty seconds to make people want something they didn’t know existed.','Concept, script, shoot and edit for digital ads.'],
+ ['TV Commercials','Big ideas, squeezed into 30 seconds of pure impact.','Broadcast-ready commercials, casting to final master.'],
+ ['Corporate Films','Your company’s story, beyond stock footage and awkward smiles.','Company profiles, investor and culture films.'],
+ ['Brand Development','More than a pretty logo and a polite font.','Brand identity, story and launch films.'],
+ ['Music Videos','Performance, choreography and look, crafted frame by frame.','Concept, set, choreography and grade.'],
+ ['Documentaries & CSR Films','Real stories, raw truth, zero boring voiceovers.','Documentaries and CSR films for companies and foundations.'],
+ ['Testimonial Films','Real customers, real words, filmed so they sound like themselves.','Customer, patient and employee stories.'],
+ ['Feature & Short Films','Long-form storytelling, from script to festival cut.','Development, production and post.'],
+ ['Manufacturing Films','Your factory, filmed like a world-class lab.','Plant, process and product films for B2B buyers.'],
+ ['Live Shows & Events','Stage shows and events, filmed on the night and promoted before it.','Multi-camera coverage, promos, LED screen content.'],
+ ['Social Media Marketing','Strategy, content and ads that grow the page, not just fill it.','Calendars, reels, ads and growth reporting.'],
+ ['Social Media Content','Reels that stop the thumb and build the brand.','Monthly reel packages, shot and edited for growth.'],
+ ['AI Films & Ads','Worlds, products and scenes no location could offer.','In-house AI filmmaking for ads and concept films.'],
+ ['2D / 3D Animation & CGI','If it can’t be shot, we build it, pixel by pixel.','Product renders, explainers and CGI by our 3D team.'],
+ ['360° Videos','Immersive stories you can look around in.','Immersive video for VR, walkthroughs and events.']
+];
+$('#homeServ').innerHTML=services.map(([t,d],i)=>`<li><a href="#services"><span class="n">${two(i+1)}</span><span class="t">${t}</span><span class="d">${d}</span></a></li>`).join('');
+$('#svcList').innerHTML=services.map(([t,d,g],i)=>`<div class="svc"><span class="n">${two(i+1)}</span><h3>${t}</h3><div><p>${d}</p><small>${g}</small></div></div>`).join('');
+
+/* [client, format, line, gradient, filter, longer text] */
+const films=[
+ ['IFFCO','Corporate film','Agriculture, told cinematically.','#0f6b45,#1aa36b','corp','For one of India’s largest cooperatives, we turned fields, farmers and fertiliser into a film with the scale of cinema.'],
+ ['AISSHPRA Jewels','Jewellery film','Jewellery lit to sparkle on screen.','#4a3210,#c8963e','ad','Macro lenses, controlled light and patient grading, so every stone catches the eye before the price does.'],
+ ['Emcure','Pharma film','Healthcare stories with clarity and care.','#123a7a,#2f6fd6','corp','Complex science explained with warmth: people first, molecules second.'],
+ ['Hold Me Down','Music video','A music video built for repeat plays.','#232323,#c99a00','music','Performance, choreography and look, designed to be watched again and again.'],
+ ['Satya Sai Heart Hospital','Healthcare film','A film with a lot of heart.','#8c1426,#e2475a','corp','Stories of care, told with the respect they deserve.'],
+ ['CosmoGuru','Brand film','The stars aligned. So did the shot.','#2b1f5c,#6a4cd6','ad','A brand film with a cosmic scale and a human core.'],
+ ['JMC Paper Tech','Manufacturing film','Paper making, made dramatic.','#2a2a2a,#8a8a8a','factory','Machines, process and people, filmed like a world-class lab.'],
+ ['Solitech Solar','Brand film','Solar manufacturing in its best light.','#7a5200,#ffc800','factory','From cell to panel, a factory story that makes buyers trust the product.'],
+ ['WAFF','Brand film','Four letters. One strong film.','#1b1b3a,#ff8a5c','ad','A compact brand film with a big presence.'],
+ ['Skybug AI Lab','AI film','Worlds that don’t exist, made real with AI.','#05121c,#1f8fb8','ai','Our in-house AI unit builds scenes no location could offer.']
+];
+/* WORK SEGMENTS. To add a film: {t:'Title',f:'Format',d:'One line',g:'#hex,#hex',yt:'YouTubeID'} or link:'https://…'. Empty list shows "coming soon" frames. */
+const cats=[
+ ['tvc-dvc','TVC & DVC','Ads for TV and digital: concept, cast, shoot and final master.',['Concept & script','Casting','Shoot','Edit, colour & sound','TV & digital masters'],[
+  {t:'AISSHPRA Jewels',f:'Jewellery ad',d:'Jewellery lit to sparkle on screen.',g:'#4a3210,#c8963e'},
+  {t:'CosmoGuru',f:'Brand ad',d:'The stars aligned. So did the shot.',g:'#2b1f5c,#6a4cd6'},
+  {t:'WAFF',f:'Brand film',d:'Four letters. One strong film.',g:'#1b1b3a,#ff8a5c'}]],
+ ['documentaries','Documentaries & CSR','Real people, real places, told with patience and respect.',['Research','Interviews','Field shoots','Narration','Festival & broadcast cuts'],[]],
+ ['testimonials','Testimonials','Real customers and teams, filmed so they sound like themselves.',['Interview setup','Multi-camera','Short cuts for ads','Subtitles'],[]],
+ ['music-videos','Music videos','Performance, choreography and look, crafted frame by frame.',['Concept','Set & styling','Choreography','Grade & VFX'],[
+  {t:'Hold Me Down',f:'Music video',d:'A music video built for repeat plays.',g:'#232323,#c99a00'},
+  {t:'Sairam Dave',f:'Devotional music video',d:'Folk and devotional music, filmed with scale.',g:'#4a1d06,#ff9f1c'}]],
+ ['live-shows','Live shows & events','Filmed on the night, promoted before it, and cut into content that lives long after.',['Multi-camera coverage','Promos & teasers','LED screen content','Highlight films','Social cutdowns'],[
+  {t:'Namotsav',f:'Stage show',d:'Our own stage show, filmed and promoted end to end.',g:'#3a0d4a,#ff8a3d'},
+  {t:'Techno Navratri',f:'Event promo',d:'Promo films for a techno-fusion garba night in Ahmedabad.',g:'#12062b,#ff3d9a'}]],
+ ['corporate-films','Corporate films','Company stories beyond stock footage and awkward smiles.',['Company profiles','Healthcare & pharma','Investor films','Culture films'],[
+  {t:'IFFCO',f:'Corporate film',d:'Agriculture, told cinematically.',g:'#0f6b45,#1aa36b'},
+  {t:'Emcure',f:'Pharma film',d:'Healthcare stories with clarity and care.',g:'#123a7a,#2f6fd6'},
+  {t:'Satya Sai Heart Hospital',f:'Healthcare film',d:'A film with a lot of heart.',g:'#8c1426,#e2475a'}]],
+ ['manufacturing','Manufacturing & industrial','Your factory, filmed like a world-class lab.',['Plant & process','Product films','Safety & training','Drone'],[
+  {t:'JMC Paper Tech',f:'Manufacturing film',d:'Paper making, made dramatic.',g:'#2a2a2a,#8a8a8a'},
+  {t:'Solitech Solar',f:'Factory film',d:'Solar manufacturing in its best light.',g:'#7a5200,#ffc800'}]],
+ ['social-media','Social media marketing','We plan, shoot, post and grow the pages, not just fill them.',['Strategy & calendars','Monthly reels','Graphics & motion','Meta & Google ads','Reporting'],[
+  {t:'Solitech Solar',f:'Monthly content',d:'Factory culture reels and solar explainers.',g:'#7a5200,#ffc800'},
+  {t:'Trade India with Atin',f:'Instagram growth',d:'Content strategy and reels for @dailymarket_update.',g:'#0b2a4a,#2fb5d6'},
+  {t:'Amul Organic',f:'Reels & Meta ads',d:'Reels and lead ads for home gardeners.',g:'#1f4d12,#9bd13a'}]],
+ ['ai-films','AI films · Skybug.ai','AI ads and films directed by filmmakers.',['AI TVCs','AI product films','AI music videos','AI + live action'],[]],
+ ['animation-cgi','3D, animation & CGI','If it can’t be shot, we build it, pixel by pixel.',['Product renders','Explainers','2D & 3D animation','Motion graphics'],[]]
+];
+const aiWork=[];
+const href=w=>w.yt?`https://youtu.be/${w.yt}`:(w.link||IG);
+const wcard=w=>`<a class="wcard" href="${href(w)}" target="_blank" rel="noopener"><span class="th"><i style="--g:${w.yt?`url(https://i.ytimg.com/vi/${w.yt}/hqdefault.jpg) center/cover`:`linear-gradient(135deg,${w.g})`}"></i><span class="pl"><b>▶</b></span></span><small>${esc(w.f)}</small><h3>${esc(w.t)}</h3><p>${esc(w.d)}</p></a>`;
+const soon=(n,label)=>Array.from({length:n},()=>`<div class="wcard soon"><span class="th"><i></i><span class="pl"><b>Film coming soon</b></span></span><small>${esc(label)}</small><h3>New work on the way</h3><p>Fresh films are being added to this reel.</p></div>`).join('');
+const grid=(list,label)=>list.map(wcard).join('')+(list.length<3?soon(3-list.length,label):'');
+$('#wsecs').innerHTML=cats.map(([id,name,line,del,list],i)=>`<section class="band wsec" id="sec-${id}"${i===0?' style="padding-top:24px"':''}><div class="wrap">
+  <div class="two"><div><p class="lab">${two(i+1)} · ${esc(name)}</p><h2>${esc(name)}</h2></div><p class="lede">${esc(line)}</p></div>
+  <div class="deliv">${del.map(d=>`<span>${esc(d)}</span>`).join('')}</div>
+  <div class="wgrid three">${grid(list,name)}</div>${id==='ai-films'?'<p style="margin-top:30px"><a class="btn" href="#skybug-ai">Visit Skybug.ai <i>→</i></a></p>':''}
+</div></section>`).join('');
+$('#btsNum').textContent=two(cats.length+1)+' · Behind the scenes';
+$('#wjump').innerHTML=cats.map(([id,name])=>`<a class="chip" href="#${id}">${esc(name)}</a>`).join('')+'<a class="chip" href="#bts">Behind the scenes</a>';
+$('#aiGrid').innerHTML=grid(aiWork,'AI film')+(aiWork.length<3?'':'');
+const segs=$('#segs');
+segs.innerHTML=cats.map(([id,name,line,del,list],i)=>`<a class="seg" href="#${id}"><small>${two(i+1)}</small><i>↗</i><b>${esc(name)}</b><span>${list.length?list.length+' film'+(list.length>1?'s':''):'Reel coming soon'}</span></a>`).join('');
+segs.addEventListener('pointermove',e=>{const a=e.target.closest('.seg');if(!a)return;const r=a.getBoundingClientRect();a.style.setProperty('--x',(e.clientX-r.left)+'px');a.style.setProperty('--y',(e.clientY-r.top)+'px')});
+
+
+/* floating frames */
+const spots=[[0,4,24,.5],[30,30,16,.9],[52,0,22,.35],[8,60,17,.75],[46,62,22,.6],[78,22,18,1.1]];
+$('#flset').innerHTML=spots.map(([l,t,w,s],i)=>{const f=films[i];return`<a class="fl" href="${IG}" data-s="${s}" style="--g:linear-gradient(135deg,${f[3]});left:${l}%;top:${t}%;width:${w}%;aspect-ratio:${i%2?'4/5':'16/10'}"><b>${esc(f[0])}</b></a>`}).join('');
+
+/* case studies slider */
+const cases=films.slice(0,8);
+const ct=$('#ctrack'),cd=$('#cdots');
+ct.innerHTML=cases.map(f=>`<article class="case"><div class="in"><h3>${esc(f[0])} — ${esc(f[2])}</h3><div class="cols"><p>${esc(f[5])}</p><p>${esc(f[1])} by Skybug Films, from idea to final grade.</p></div><a class="img" href="${IG}" style="--g:linear-gradient(120deg,${f[3]})"><span>Watch the film <i>▶</i></span></a></div></article>`).join('');
+cd.innerHTML=cases.map((f,i)=>`<button type="button" aria-label="Show ${esc(f[0])}" aria-current="${i===0}"></button>`).join('');
+const go=i=>{i=(i+cases.length)%cases.length;ct.scrollTo({left:i*ct.clientWidth,behavior:calm?'auto':'smooth'})};
+const idx=()=>Math.round(ct.scrollLeft/ct.clientWidth);
+ct.addEventListener('scroll',()=>{const k=idx();[...cd.children].forEach((d,i)=>d.setAttribute('aria-current',i===k))},{passive:true});
+cd.addEventListener('click',e=>{const b=e.target.closest('button');if(b)go([...cd.children].indexOf(b))});
+$('#cprev').addEventListener('click',()=>go(idx()-1));$('#cnext').addEventListener('click',()=>go(idx()+1));
+ct.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(idx()+1);if(e.key==='ArrowLeft')go(idx()-1)});
+
+/* showreel */
+const reelBox=$('#reelBox');
+if(/skybugfilms\.com$/.test(location.hostname)){
+  const fr=document.createElement('iframe');fr.className='yt';fr.title='Skybug Films showreel';fr.allow='autoplay; encrypted-media';
+  fr.src=`https://www.youtube-nocookie.com/embed/${YT}?autoplay=1&mute=1&loop=1&playlist=${YT}&controls=0&modestbranding=1&playsinline=1&rel=0`;
+  reelBox.prepend(fr);
+}else{
+  $('#shots').innerHTML=films.slice(0,8).map((w,i)=>`<div class="shot" style="--g:linear-gradient(135deg,${w[3]});animation-delay:${i*4}s"><span><b>${esc(w[0])}</b><small>${esc(w[1])}</small></span></div>`).join('');
+}
+const gc=$('#grain'),gx=gc.getContext('2d'),gd=gx.createImageData(160,160);
+const noise=()=>{for(let i=0;i<gd.data.length;i+=4){const n=Math.random()*255;gd.data[i]=gd.data[i+1]=gd.data[i+2]=n;gd.data[i+3]=255}gx.putImageData(gd,0,0)};
+noise();if(!calm)setInterval(noise,90);
+const tc=$('#tc'),trk=$('#trk'),t0=performance.now();
+setInterval(()=>{const s=(performance.now()-t0)/1000;tc.textContent=`${two(Math.floor(s/60)%60)}:${two(Math.floor(s)%60)}:${two(Math.floor(s*24)%24)}`;trk.style.width=((s%90)/90*100)+'%'},50);
+
+/* BTS placeholders. Replace with {img:'bts/x.jpg'} or {video:'bts/x.mp4'} */
+const bts=[['w t','Shoot day'],['','Lighting'],['t','The crew'],['','Drone unit'],['','Edit suite'],['w','Live show night']];
+$$('.bts-grid').forEach(g=>g.innerHTML=bts.map(([c,l])=>`<figure class="${c}">BTS FRAME<figcaption>${l}</figcaption></figure>`).join(''));
+
+/* clients: [logo file or '', name]. Names without a logo file show as a wordmark. */
+const logos=[['zydus.svg','Zydus'],['torrent.svg','Torrent Pharma'],['emcure.svg','Emcure Pharma'],['','CosmoGuru'],['waff.svg','WAFF'],['','Sairam Dave'],['iffco.svg','IFFCO'],['','Amul'],['','JaggyFit'],['jmc.svg','JMC Paper Tech'],['','Sri Sathya Sai Heart Hospital'],['solitech.svg','Solitech Solar'],['','Army Solar'],['aisshpra.svg','AISSHPRA Jewels'],['','Artham Oil'],['adani.svg','Adani Foundation'],['shemaroo.svg','ShemarooMe'],['','Nine09'],['lifestyle.svg','Lifestyle Sarees'],['','Information Department, Gujarat'],['','VYO'],['','Clear Premium Water'],['','Pocari Sweat'],['','Neemtree Entertainment'],['iim.svg','IIM Ahmedabad'],['zee.svg','Zee Media'],['somany.svg','Somany'],['cept.svg','CEPT University'],['unison.svg','Unison Pharmaceuticals'],['sayaji.svg','Sayaji'],['collegebol.svg','CollegeBol'],['hooko.svg','Hooko'],['supermoon.svg','Super Moon'],['sanjeevani.svg','Sri Sathya Sai Sanjeevani Hospitals'],['str8bat.svg','str8bat'],['dhanhar.svg','Dhanhar']];
+$$('.logo-grid').forEach(g=>g.innerHTML=logos.map(([f,n])=>f?`<div><img src="logos/${f}" alt="${esc(n)}" loading="lazy" decoding="async"></div>`:`<div><span class="wm">${esc(n)}</span></div>`).join(''));
+
+/* team. photo: team/<file>.webp */
+const team=[
+ ['het','Het Patel','Founder · Filmmaker','Writes it, directs it, and asks for one more take.'],
+ ['rucha','Rucha Chikani','Co-founder','Keeps the studio, the clients and the calendar moving.'],
+ ['dev','Dev Panchal','Chief Editor','Finds the film hidden inside terabytes of footage.'],
+ ['rushee','Rushee Shah','Cinematographer · Photographer','Lights it, frames it, shoots it. Stills or motion.'],
+ ['helly','Helly Joshi','Business Growth Partner · Business Development Executive','Turns first calls into long partnerships.']
+];
+const tm=$('#team');
+tm.innerHTML=team.map(([f,n,r,l],i)=>`<article class="mem" tabindex="0"><div class="card"><span class="mq" aria-hidden="true">${esc(n)} · ${esc(n)} · ${esc(n)} · ${esc(n)} ·&nbsp;</span><img src="team/${f}.webp" alt="${esc(n)}, ${esc(r)}" loading="lazy" width="600" height="750" onerror="this.outerHTML='<span class=ini>${n.split(' ').map(x=>x[0]).join('')}</span>'"><div class="vf" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="rec" aria-hidden="true"><b>REC</b><span>SKY · ${two(i+1)}</span></div><div class="who"><h3>${esc(n)}</h3><span class="role">${esc(r)}</span></div></div><p>${esc(l)}</p></article>`).join('');
+tm.addEventListener('pointermove',e=>{const m=e.target.closest('.mem');if(!m||calm)return;const c=m.querySelector('.card'),r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;c.style.setProperty('--x',x*100+'%');c.style.setProperty('--y',y*100+'%');c.style.setProperty('--ry',((x-.5)*14).toFixed(2)+'deg');c.style.setProperty('--rx',((.5-y)*10).toFixed(2)+'deg')});
+tm.addEventListener('pointerout',e=>{const m=e.target.closest('.mem');if(!m||m.contains(e.relatedTarget))return;const c=m.querySelector('.card');c.style.setProperty('--rx','0deg');c.style.setProperty('--ry','0deg')});
+
+/* brief builder */
+const pills=$('#pills'),bud=$('#budget');
+pills.innerHTML=services.map(s=>`<button type="button" class="chip" aria-pressed="false">${s[0]}</button>`).join('');
+bud.innerHTML=['Just exploring','Planning a campaign','Ready to shoot'].map(s=>`<button type="button" class="chip" aria-pressed="false">${s}</button>`).join('');
+const send=$('#send'),form=$('#brief');
+const upd=()=>{
+  const on=el=>[...el.querySelectorAll('[aria-pressed=true]')].map(b=>b.textContent);
+  const v=id=>document.getElementById(id).value.trim();
+  const L=['Hi Skybug! Let’s create something.'];
+  if(v('nm'))L.push('Name: '+v('nm'));if(v('co'))L.push('Brand: '+v('co'));
+  if(on(pills).length)L.push('Need: '+on(pills).join(', '));if(on(bud).length)L.push('Stage: '+on(bud)[0]);
+  if(v('msg'))L.push('Notes: '+v('msg'));
+  send.href='https://wa.me/918320338296?text='+encodeURIComponent(L.join('\n'));
+};
+pills.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'false':'true');upd()});
+bud.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;bud.querySelectorAll('.chip').forEach(p=>p.setAttribute('aria-pressed',p===b));upd()});
+form.addEventListener('input',upd);form.addEventListener('submit',e=>e.preventDefault());upd();
+
+/* reveal + counters */
+const rio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');rio.unobserve(e.target);if(e.target.classList.contains('num'))count(e.target.querySelector('b'))}}),{threshold:.15,rootMargin:'0px 0px -40px 0px'});
+function observe(){
+  $$('.page.on h2,.page.on .phead h1,.page.on .lede,.page.on .lab,.page.on .stat,.page.on .slist li,.page.on .wcard,.page.on .svc,.page.on .steps li,.page.on .belief,.page.on .mem,.page.on .seg,.page.on .ailist>div,.page.on .why>div,.page.on .brief,.page.on .info,.page.on details,.page.on .deliv,.page.on .bts figure,.page.on .logos div,.page.on blockquote').forEach((el,i)=>{
+    if(el.classList.contains('rv')||el.closest('.reel')||el.closest('.hero'))return;
+    el.classList.add('rv');el.style.transitionDelay=((i%3)*80)+'ms';rio.observe(el);
+  });
+}
+function count(b){
+  const n=+b.dataset.n,s=b.dataset.s;if(calm||!n){b.textContent=n+s;return}
+  const t1=performance.now();const step=()=>{const k=Math.min(1,(performance.now()-t1)/1600),v=Math.round(n*(1-Math.pow(1-k,3)));b.textContent=v+s;if(k<1)requestAnimationFrame(step)};step();
+}
+
+/* scroll effects */
+const nav=$('#nav'),prog=$('#prog'),pin=$('#reel'),title=$('#reelTitle');
+function tick(){
+  const y=scrollY,vh=innerHeight,H=document.documentElement.scrollHeight-vh;
+  prog.style.transform=`scaleX(${H>0?y/H:0})`;nav.classList.toggle('solid',y>40);
+  if(!calm&&curPage==='home'){
+    const r=pin.getBoundingClientRect(),p=clamp(-r.top/(r.height-vh));
+    const ins=(1-clamp(p/.5))*14,rad=(1-clamp(p/.5))*12;
+    reelBox.style.clipPath=`inset(${ins}% ${ins*1.5}% ${ins}% ${ins*1.5}% round ${rad}px)`;
+    title.style.setProperty('--o',(1-clamp(p/.35)).toFixed(2));
+    if(innerWidth>820){$$('#flset .fl').forEach(el=>{const rr=el.getBoundingClientRect();const k=(rr.top+rr.height/2-vh/2)/vh;el.style.transform=`translateY(${-k*160*(+el.dataset.s)}px)`})}
+  }
+  requestAnimationFrame(tick);
+}
+
+/* router */
+const pages=['home','work','services','skybug-ai','about','contact'],workSecs=cats.map(c=>c[0]).concat(['bts','films']),aiSecs=['ai-showcase'];
+const curtain=$('#curtain');
+const show=first=>{
+  let h=location.hash.slice(1)||'home',sec=null;
+  if(h==='reel'){h='home';sec='reel'}
+  if(h==='films')h='tvc-dvc';if(workSecs.includes(h)){sec='sec-'+h;h='work'}if(aiSecs.includes(h)){sec=h;h='skybug-ai'}
+  if(!pages.includes(h))h='lost';
+  const changed=h!==curPage;curPage=h;
+  $$('.page').forEach(p=>p.classList.toggle('on',p.dataset.page===h));
+  $$('[data-nav]').forEach(a=>{if(a.dataset.nav===h)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  document.title=h==='home'?'Skybug Films · Video production & AI filmmaking, Ahmedabad':h==='skybug-ai'?'Skybug.ai · AI filmmaking agency by Skybug Films':'Skybug Films — '+(h==='lost'?'Not found':h[0].toUpperCase()+h.slice(1));
+  observe();if(window.__mount3D)window.__mount3D(h);
+  if(sec){const el=document.getElementById(sec);if(el)setTimeout(()=>el.scrollIntoView({behavior:changed||calm?'auto':'smooth'}),changed?40:0)}
+  else if(!first&&changed)scrollTo(0,0);
+};
+addEventListener('hashchange',()=>{
+  const h=location.hash.slice(1)||'home',target=h==='reel'?'home':workSecs.includes(h)?'work':aiSecs.includes(h)?'skybug-ai':(pages.includes(h)?h:'lost');
+  if(calm||target===curPage){show(false);return}
+  curtain.classList.remove('run');void curtain.offsetWidth;curtain.classList.add('run');
+  setTimeout(()=>show(false),330);
+});
+show(true);requestAnimationFrame(tick);
+
+/* ---------- 3D props for inner pages, loaded after the page is ready ---------- */
+const lowData=navigator.connection&&navigator.connection.saveData;
+function load3D(){if(lowData)return;const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';sc.onload=()=>{try{init3D()}catch(e){}};document.body.appendChild(sc)}
+if(document.readyState==='complete')setTimeout(load3D,400);else addEventListener('load',()=>setTimeout(load3D,400));
+function init3D(){
+  const T=THREE,small=innerWidth<720;
+  const cv=document.createElement('canvas');
+  const R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true,powerPreference:'low-power'});
+  R.setPixelRatio(Math.min(devicePixelRatio,small?1.25:1.75));
+  const S=new T.Scene(),C=new T.PerspectiveCamera(32,1,.1,50);C.position.set(0,0,10);
+  S.add(new T.AmbientLight(0xffffff,.35));
+  const key=new T.DirectionalLight(0xffffff,1);key.position.set(4,6,7);S.add(key);
+  const warm=new T.DirectionalLight(0xff9f1c,1.4);warm.position.set(-6,-2,3);S.add(warm);
+  const ember=new T.PointLight(0xffc800,1.2,20);ember.position.set(3,-2,5);S.add(ember);
+  const seg=small?40:64;
+  const chrome=new T.MeshStandardMaterial({color:0xd8d8d8,metalness:.95,roughness:.2});
+  const charM=new T.MeshStandardMaterial({color:0x2a2a2a,metalness:.55,roughness:.35});
+  const matte=new T.MeshStandardMaterial({color:0x161616,metalness:.2,roughness:.6});
+  const yel=new T.MeshStandardMaterial({color:0xffc800,metalness:.3,roughness:.3,emissive:0x664400,emissiveIntensity:.4});
+  const glass=new T.MeshStandardMaterial({color:0x0b0d12,metalness:.95,roughness:.05});
+  const groups={};const mk=n=>{const g=new T.Group();S.add(g);groups[n]=g;return g};
+  function reel3(r){const g=new T.Group();
+    const d=new T.Mesh(new T.CylinderGeometry(r,r,.12,seg),chrome);d.rotation.x=Math.PI/2;g.add(d);
+    g.add(new T.Mesh(new T.TorusGeometry(r,.08,12,seg),chrome));
+    const hub=new T.Mesh(new T.CylinderGeometry(r*.17,r*.17,.32,32),yel);hub.rotation.x=Math.PI/2;g.add(hub);
+    for(let i=0;i<5;i++){const a=i/5*Math.PI*2,h=new T.Mesh(new T.CylinderGeometry(r*.24,r*.24,.16,32),matte);h.rotation.x=Math.PI/2;h.position.set(Math.cos(a)*r*.56,Math.sin(a)*r*.56,0);g.add(h)}
+    return g}
+  /* work: cinema camera */
+  const cam=new T.Group(),camReels=[];
+  cam.add(new T.Mesh(new T.BoxGeometry(2.4,1.5,1.05),charM));
+  const lens=new T.Mesh(new T.CylinderGeometry(.5,.58,1.2,seg),charM);lens.rotation.z=Math.PI/2;lens.position.x=1.8;cam.add(lens);
+  const ring=new T.Mesh(new T.TorusGeometry(.52,.06,12,seg),yel);ring.rotation.y=Math.PI/2;ring.position.x=2.41;cam.add(ring);
+  const gl2=new T.Mesh(new T.CircleGeometry(.47,seg),glass);gl2.rotation.y=Math.PI/2;gl2.position.x=2.42;cam.add(gl2);
+  [-.5,.62].forEach(x=>{const r=reel3(.58);r.position.set(x,1.38,0);cam.add(r);camReels.push(r)});
+  cam.scale.setScalar(1.15);cam.position.x=-.5;mk('work').add(cam);
+  /* services: clapperboard */
+  const stc=document.createElement('canvas');stc.width=256;stc.height=32;const sx=stc.getContext('2d');
+  sx.fillStyle='#ffc800';sx.fillRect(0,0,256,32);sx.fillStyle='#1d1d1d';for(let i=-1;i<9;i++){sx.beginPath();sx.moveTo(i*32,32);sx.lineTo(i*32+16,32);sx.lineTo(i*32+32,0);sx.lineTo(i*32+16,0);sx.fill()}
+  const sl=document.createElement('canvas');sl.width=256;sl.height=192;const c2=sl.getContext('2d');
+  c2.fillStyle='#1d1d1d';c2.fillRect(0,0,256,192);c2.strokeStyle='rgba(255,255,255,.45)';c2.lineWidth=2;
+  [[0,64,256,64],[0,128,256,128],[128,64,128,192]].forEach(([a,b,c,d])=>{c2.beginPath();c2.moveTo(a,b);c2.lineTo(c,d);c2.stroke()});
+  c2.fillStyle='#ffc800';c2.font='600 38px Arial';c2.fillText('SKYBUG',18,46);c2.fillStyle='#f4f2ec';c2.font='600 19px Arial';c2.fillText('SCENE 01',14,104);c2.fillText('TAKE 1',142,104);c2.fillText('ROLL A',14,166);c2.fillText('2026',142,166);
+  const clap=new T.Group();
+  clap.add(new T.Mesh(new T.BoxGeometry(2.8,2.1,.14),[matte,matte,matte,matte,new T.MeshStandardMaterial({map:new T.CanvasTexture(sl),roughness:.6}),matte]));
+  const stM=new T.MeshStandardMaterial({map:new T.CanvasTexture(stc),roughness:.45});
+  const bar=new T.Mesh(new T.BoxGeometry(2.8,.36,.16),stM);bar.position.y=1.24;clap.add(bar);
+  const hinge=new T.Group();hinge.position.set(-1.4,1.44,0);const arm=new T.Mesh(new T.BoxGeometry(2.8,.36,.16),stM);arm.position.set(1.4,.18,0);hinge.add(arm);clap.add(hinge);
+  clap.rotation.set(-.05,-.45,.05);clap.position.y=-.25;mk('services').add(clap);
+  /* about: lens */
+  const lensG=new T.Group();
+  [[.95,.95,1.1,charM,0],[1.02,1.02,.18,yel,.45],[.9,.9,.9,matte,-.85],[1.06,1.06,.12,chrome,.62],[.8,.8,.5,charM,-1.5]].forEach(([a,b,h,m,yy])=>{const c=new T.Mesh(new T.CylinderGeometry(a,b,h,seg),m);c.position.y=yy;lensG.add(c)});
+  for(let i=0;i<36;i++){const t=new T.Mesh(new T.BoxGeometry(.05,.5,.06),matte);const a=i/36*Math.PI*2;t.position.set(Math.cos(a)*.98,-.85,Math.sin(a)*.98);t.rotation.y=-a;lensG.add(t)}
+  const front=new T.Mesh(new T.CircleGeometry(.82,seg),glass);front.rotation.x=-Math.PI/2;front.position.y=.69;lensG.add(front);
+  lensG.rotation.set(1.05,0,.35);mk('about').add(lensG);
+  /* contact: play */
+  const shp=new T.Shape();shp.moveTo(-.9,-1.05);shp.lineTo(1.2,0);shp.lineTo(-.9,1.05);shp.lineTo(-.9,-1.05);
+  const play=new T.Mesh(new T.ExtrudeGeometry(shp,{depth:.5,bevelEnabled:true,bevelThickness:.14,bevelSize:.14,bevelSegments:4}),yel);play.geometry.center();play.scale.setScalar(1.25);mk('contact').add(play);
+  const lr=reel3(1.6);mk('lost').add(lr);
+  /* skybug.ai: wire icosahedron around a glowing core, orbit rings */
+  const aiG=mk('skybug-ai');
+  const ico=new T.Mesh(new T.IcosahedronGeometry(1.7,1),new T.MeshBasicMaterial({color:0xffc800,wireframe:true,transparent:true,opacity:.55}));aiG.add(ico);
+  const core=new T.Mesh(new T.IcosahedronGeometry(.95,3),new T.MeshStandardMaterial({color:0xff9f1c,emissive:0xff6a00,emissiveIntensity:.7,metalness:.4,roughness:.25,flatShading:true}));aiG.add(core);
+  const orb=[];[[2.3,.02,1.1],[2.6,.015,-.6]].forEach(([r,t,rx])=>{const o=new T.Mesh(new T.TorusGeometry(r,t,8,96),new T.MeshBasicMaterial({color:0xffe08a,transparent:true,opacity:.5}));o.rotation.x=rx;aiG.add(o);orb.push(o)});
+  const dots=new T.Group();for(let i=0;i<14;i++){const d=new T.Mesh(new T.SphereGeometry(.05,8,8),yel);const a=i/14*Math.PI*2;d.position.set(Math.cos(a)*2.3,Math.sin(a)*2.3*Math.cos(1.1),Math.sin(a)*2.3*Math.sin(1.1));dots.add(d)}aiG.add(dots);
+  let slot=null,visible=false,page='';
+  const io=new IntersectionObserver(es=>{visible=es[0].isIntersecting});
+  const size=()=>{if(!slot)return;const w=slot.clientWidth,h=slot.clientHeight;if(!w||!h)return;R.setSize(w,h,false);C.aspect=w/h;C.position.z=w/h<1.2?10.5:9;C.updateProjectionMatrix()};
+  const ro=new ResizeObserver(size);
+  window.__mount3D=p=>{page=p;const s2=document.querySelector(`.st3d[data-slot="${p}"]`);Object.entries(groups).forEach(([k,g])=>g.visible=k===p);
+    if(slot){ro.unobserve(slot);io.unobserve(slot)}slot=s2;if(!s2)return;s2.appendChild(cv);ro.observe(s2);io.observe(s2);size();requestAnimationFrame(()=>cv.classList.add('on'))};
+  window.__mount3D(curPage);
+  const clock=new T.Clock();
+  (function loop(){requestAnimationFrame(loop);if(document.hidden||!visible||!slot)return;
+    const t=clock.getElapsedTime(),k=calm?.15:1,nx=mx/innerWidth-.5,ny=my/innerHeight-.5,sy=Math.min(1,scrollY/innerHeight);
+    const g=groups[page];if(!g)return;
+    g.rotation.y=Math.sin(t*.3*k)*.35+nx*.35+sy*.6;g.rotation.x=Math.sin(t*.23*k)*.08+ny*.18;g.position.y=Math.sin(t*.8*k)*.1-sy*.6;
+    if(page==='work')camReels.forEach(r=>r.rotation.z-=.012*k);
+    if(page==='lost')lr.rotation.z-=.006*k;
+    if(page==='services')hinge.rotation.z=calm?.25:Math.max(0,Math.sin(t*1.3))*.42;
+    if(page==='about')lensG.rotation.y+=.004*k;
+    if(page==='skybug-ai'){ico.rotation.y+=.004*k;ico.rotation.x+=.002*k;core.rotation.y-=.006*k;orb[0].rotation.z+=.005*k;orb[1].rotation.z-=.004*k;dots.rotation.y+=.006*k;}
+    R.render(S,C)})();
+}
+}
+</script>
+</body>
+</html>

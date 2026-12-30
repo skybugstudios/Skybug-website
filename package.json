@@ -1,0 +1,7 @@
+{
+  "name": "skybug-website-tests",
+  "private": true,
+  "description": "Browser tests only. The website itself needs PHP and nothing else.",
+  "scripts": { "test": "node --test tests/e2e/*.test.js" },
+  "devDependencies": { "playwright": "1.63.0" }
+}

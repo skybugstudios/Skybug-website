@@ -1,0 +1,1 @@
+<section class="quote"><blockquote><?= $e($quote) ?></blockquote><?php if (!empty($button)): ?><p style="margin-top:34px"><a class="btn y" href="<?= $e($to) ?>"><?= $e($button) ?> <i>→</i></a></p><?php endif ?></section>

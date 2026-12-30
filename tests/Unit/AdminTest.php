@@ -1,0 +1,355 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Skybug\Tests\Unit;
+
+use PHPUnit\Framework\Attributes\DataProvider;
+use Skybug\Request;
+use Skybug\Response;
+use Skybug\Tests\AppTestCase;
+
+final class AdminTest extends AppTestCase
+{
+    private const PASSWORD = 'correct horse battery';
+
+    private function post(string $path, array $post = [], array $files = [], ?array &$session = null, string $ip = '10.0.0.1'): Response
+    {
+        if ($session === null) {
+            $session = &$this->session;
+        }
+        return $this->app->handle(new Request('POST', $path, [], $post + ['csrf' => $session['csrf'] ?? ''], $files, [], '', $ip), $session);
+    }
+
+    private function sendJson(string $path, array $data, ?string $token = null): Response
+    {
+        return $this->app->handle(new Request('POST', $path, [], [], [], ['x-csrf-token' => $token ?? $this->session['csrf'], 'content-type' => 'application/json'], json_encode($data)), $this->session);
+    }
+
+    private function setUpOwner(): void
+    {
+        $this->get('/admin/setup');
+        $key = trim((string) file_get_contents($this->dir . '/storage/setup-key.txt'));
+        $r = $this->post('/admin/setup', ['key' => $key, 'name' => 'Het', 'email' => 'Het@Example.com', 'password' => self::PASSWORD]);
+        self::assertSame([303, '/admin'], [$r->status, $r->headers['Location']]);
+    }
+
+    private function save(string $section, array $change, ?string $revision = null): Response
+    {
+        return $this->sendJson("/admin/save/$section", ['revision' => $revision ?? $this->store()->revision($section), 'data' => $change + $this->store()->all()[$section]]);
+    }
+
+    /* ---- setup ---- */
+
+    public function test_the_panel_asks_for_setup_before_anything_else(): void
+    {
+        foreach (['/admin', '/admin/login', '/admin/edit/home'] as $p) {
+            self::assertSame('/admin/setup', $this->get($p)->headers['Location'] ?? null, $p);
+        }
+        self::assertSame(200, $this->get('/admin/setup')->status);
+    }
+
+    public function test_setup_needs_the_key_from_the_server(): void
+    {
+        $html = $this->get('/admin/setup')->body;
+        $key = trim((string) file_get_contents($this->dir . '/storage/setup-key.txt'));
+        self::assertGreaterThanOrEqual(20, strlen($key));
+        self::assertStringNotContainsString($key, $html);
+        $r = $this->post('/admin/setup', ['key' => 'wrong', 'name' => 'X', 'email' => 'x@example.com', 'password' => self::PASSWORD]);
+        self::assertSame(422, $r->status);
+        self::assertFileDoesNotExist($this->dir . '/storage/users.json');
+    }
+
+    public function test_setup_closes_after_the_first_account(): void
+    {
+        $this->setUpOwner();
+        self::assertFileDoesNotExist($this->dir . '/storage/setup-key.txt');
+        self::assertSame('/admin', $this->get('/admin/setup')->headers['Location'] ?? null);
+        $other = [];
+        $this->app->handle(new Request('GET', '/admin/login'), $other);
+        $r = $this->post('/admin/setup', ['key' => '', 'name' => 'X', 'email' => 'x@example.com', 'password' => self::PASSWORD], [], $other);
+        self::assertSame(303, $r->status);
+        self::assertCount(1, json_decode((string) file_get_contents($this->dir . '/storage/users.json'), true));
+    }
+
+    /* ---- signing in ---- */
+
+    public function test_signing_in_and_out(): void
+    {
+        $this->setUpOwner();
+        $this->post('/admin/logout');
+        self::assertSame('/admin/login', $this->get('/admin')->headers['Location']);
+        $this->get('/admin/login');
+        self::assertSame(422, $this->post('/admin/login', ['email' => 'het@example.com', 'password' => 'nope'])->status);
+        $r = $this->post('/admin/login', ['email' => ' HET@example.com', 'password' => self::PASSWORD]);
+        self::assertSame('/admin', $r->headers['Location']);
+        self::assertTrue($r->newSession, 'the session id changes at sign-in');
+        self::assertSame(200, $this->get('/admin')->status);
+    }
+
+    public function test_unknown_email_and_wrong_password_look_the_same(): void
+    {
+        $this->setUpOwner();
+        $this->post('/admin/logout');
+        $this->get('/admin/login');
+        $msg = fn (string $email): string => self::dom($this->post('/admin/login', ['email' => $email, 'password' => 'bad'])->body)->evaluate('string(//*[@role="alert"])');
+        self::assertNotSame('', $msg('het@example.com'));
+        self::assertSame($msg('het@example.com'), $msg('nobody@example.com'));
+    }
+
+    public function test_repeated_wrong_passwords_are_slowed_down(): void
+    {
+        $this->setUpOwner();
+        $this->post('/admin/logout');
+        $this->get('/admin/login');
+        for ($i = 0; $i < 5; $i++) {
+            $this->post('/admin/login', ['email' => 'het@example.com', 'password' => 'bad']);
+        }
+        self::assertSame(429, $this->post('/admin/login', ['email' => 'het@example.com', 'password' => self::PASSWORD])->status);
+        $elsewhere = null;
+        $other = [];
+        $this->app->handle(new Request('GET', '/admin/login'), $other);
+        self::assertSame(303, $this->post('/admin/login', ['email' => 'het@example.com', 'password' => self::PASSWORD], [], $other, '10.9.9.9')->status, 'the owner is not locked out by someone else');
+    }
+
+    public static function closedPages(): array
+    {
+        return [['/admin'], ['/admin/edit/home'], ['/admin/media'], ['/admin/media/list'], ['/admin/seo'], ['/admin/history'], ['/admin/account'], ['/admin/nope']];
+    }
+
+    #[DataProvider('closedPages')]
+    public function test_every_panel_page_needs_a_sign_in(string $path): void
+    {
+        $this->setUpOwner();
+        $stranger = [];
+        $r = $this->app->handle(new Request('GET', $path), $stranger);
+        self::assertSame([303, '/admin/login'], [$r->status, $r->headers['Location']]);
+    }
+
+    public static function closedActions(): array
+    {
+        return [['/admin/save/home'], ['/admin/media/upload'], ['/admin/media/delete'], ['/admin/history/restore'], ['/admin/account/password'], ['/admin/account/add'], ['/admin/account/remove']];
+    }
+
+    #[DataProvider('closedActions')]
+    public function test_every_action_needs_a_sign_in_and_a_form_token(string $path): void
+    {
+        $this->setUpOwner();
+        self::assertSame(419, $this->sendJson($path, [], 'wrong')->status);
+        $stranger = [];
+        $this->app->handle(new Request('GET', '/admin/login'), $stranger);
+        $r = $this->app->handle(new Request('POST', $path, [], ['csrf' => $stranger['csrf']]), $stranger);
+        self::assertSame([], $this->store()->backups());
+        self::assertContains($r->status, [303, 401]);
+    }
+
+    public function test_panel_pages_are_private(): void
+    {
+        $this->setUpOwner();
+        $h = $this->get('/admin')->headers;
+        self::assertSame('no-store', $h['Cache-Control']);
+        self::assertSame('noindex, nofollow', $h['X-Robots-Tag']);
+        self::assertStringContainsString("frame-ancestors 'none'", $h['Content-Security-Policy']);
+        self::assertStringNotContainsString('unsafe-inline', explode('style-src', $h['Content-Security-Policy'])[0]);
+    }
+
+    public function test_an_idle_session_ends(): void
+    {
+        $this->setUpOwner();
+        $this->session['seen'] = time() - 9 * 3600;
+        self::assertSame('/admin/login', $this->get('/admin')->headers['Location'] ?? null);
+    }
+
+    /* ---- editing ---- */
+
+    public function test_every_section_has_an_editor(): void
+    {
+        $this->setUpOwner();
+        foreach (array_keys(self::schema()) as $key) {
+            $r = $this->get("/admin/edit/$key");
+            self::assertSame(200, $r->status, $key);
+            $data = json_decode(self::dom($r->body)->evaluate('string(//script[@id="editor-data"])'), true, 512, JSON_THROW_ON_ERROR);
+            self::assertSame($key, $data['section']);
+            self::assertEquals($this->store()->all()[$key], $data['data']);
+        }
+        self::assertSame(404, $this->get('/admin/edit/nope')->status);
+    }
+
+    public function test_saving_updates_the_website(): void
+    {
+        $this->setUpOwner();
+        $r = $this->save('home', ['hero_title' => 'New headline']);
+        self::assertSame(200, $r->status);
+        self::assertSame($this->store()->revision('home'), json_decode($r->body, true)['revision']);
+        self::assertStringContainsString('New headline', $this->get('/')->body);
+        self::assertSame('Het', $this->store()->backups()[0]['user']);
+    }
+
+    public function test_mistakes_are_reported_and_nothing_is_saved(): void
+    {
+        $this->setUpOwner();
+        $r = $this->save('home', ['hero_title' => '']);
+        self::assertSame(422, $r->status);
+        self::assertSame(['hero_title'], array_keys(json_decode($r->body, true)['errors']));
+        self::assertSame([], $this->store()->backups());
+    }
+
+    public function test_two_people_cannot_overwrite_each_other(): void
+    {
+        $this->setUpOwner();
+        $old = $this->store()->revision('home');
+        $this->save('home', ['hero_title' => 'First']);
+        self::assertSame(409, $this->save('home', ['hero_title' => 'Second'], $old)->status);
+        self::assertStringContainsString('First', $this->get('/')->body);
+    }
+
+    public function test_a_broken_request_is_refused(): void
+    {
+        $this->setUpOwner();
+        self::assertSame(400, $this->sendJson('/admin/save/home', ['data' => 'x'])->status);
+        self::assertSame(404, $this->sendJson('/admin/save/nope', ['revision' => '', 'data' => []])->status);
+    }
+
+    public function test_an_earlier_version_can_be_restored(): void
+    {
+        $this->setUpOwner();
+        $this->save('home', ['hero_title' => 'Mistake']);
+        self::assertStringContainsString('Home', $this->get('/admin/history')->body);
+        $this->post('/admin/history/restore', ['id' => $this->store()->backups()[0]['id']]);
+        self::assertStringContainsString('Ideating. Filming. Creating stories.', $this->get('/')->body);
+        self::assertSame(303, $this->post('/admin/history/restore', ['id' => '../../x'])->status);
+    }
+
+    /* ---- media ---- */
+
+    private function file(string $bytes, string $name, int $error = UPLOAD_ERR_OK): array
+    {
+        $tmp = $this->dir . '/tmp-' . bin2hex(random_bytes(4));
+        file_put_contents($tmp, $bytes);
+        return ['file' => ['name' => $name, 'tmp_name' => $tmp, 'error' => $error, 'size' => strlen($bytes)]];
+    }
+
+    private static function png(): string
+    {
+        return (string) base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==');
+    }
+
+    public function test_uploading_and_deleting_a_picture(): void
+    {
+        $this->setUpOwner();
+        $r = $this->post('/admin/media/upload', [], $this->file(self::png(), 'Shoot Day (1).PHP.png'));
+        self::assertSame(200, $r->status, $r->body);
+        $url = json_decode($r->body, true)['file']['url'];
+        self::assertMatchesRegularExpression('~^/uploads/shoot-day-1-php-[0-9a-f]{8}\.png$~', $url);
+        self::assertFileExists($this->dir . '/public' . $url);
+        self::assertStringContainsString($url, json_decode($this->get('/admin/media/list')->body, true)['files'][0]['url']);
+        self::assertSame(200, $this->post('/admin/media/delete', ['url' => $url])->status);
+        self::assertFileDoesNotExist($this->dir . '/public' . $url);
+    }
+
+    public static function badUploads(): array
+    {
+        return [
+            'php with an image name' => ['<?php echo 1;', 'a.png'],
+            'svg' => ['<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>', 'a.svg'],
+            'html' => ['<html><script>1</script></html>', 'a.html'],
+            'broken image' => ["\x89PNG\r\n\x1a\n", 'a.png'],
+            'nothing' => ['', 'a.png'],
+        ];
+    }
+
+    #[DataProvider('badUploads')]
+    public function test_unsafe_uploads_are_refused(string $bytes, string $name): void
+    {
+        $this->setUpOwner();
+        self::assertSame(422, $this->post('/admin/media/upload', [], $this->file($bytes, $name))->status);
+        self::assertSame([], glob($this->dir . '/public/uploads/*'));
+    }
+
+    public function test_the_file_ending_comes_from_the_contents(): void
+    {
+        $this->setUpOwner();
+        $r = $this->post('/admin/media/upload', [], $this->file(self::png(), 'shell.php'));
+        self::assertStringEndsWith('.png', json_decode($r->body, true)['file']['url']);
+    }
+
+    public function test_an_upload_that_is_too_big_is_explained(): void
+    {
+        $this->setUpOwner();
+        $r = $this->post('/admin/media/upload', [], $this->file('', 'a.png', UPLOAD_ERR_INI_SIZE));
+        self::assertSame(422, $r->status);
+        self::assertStringContainsString('too big', json_decode($r->body, true)['error']);
+        $r = $this->app->handle(new Request('POST', '/admin/media/upload', [], [], [], ['content-length' => '99999999']), $this->session);
+        self::assertSame(413, $r->status, 'PHP drops the whole form when it passes post_max_size');
+    }
+
+    public function test_media_in_use_or_outside_uploads_cannot_be_deleted(): void
+    {
+        $this->setUpOwner();
+        $url = json_decode($this->post('/admin/media/upload', [], $this->file(self::png(), 'a.png'))->body, true)['file']['url'];
+        $this->save('bts', ['items' => [['media' => $url, 'caption' => 'Set', 'size' => 'normal']]]);
+        self::assertSame(409, $this->post('/admin/media/delete', ['url' => $url])->status);
+        self::assertSame(422, $this->post('/admin/media/delete', ['url' => '/uploads/../assets/img/logo.png'])->status);
+        self::assertSame(422, $this->post('/admin/media/delete', ['url' => '/assets/img/logo.png'])->status);
+        self::assertSame(422, $this->post('/admin/media/delete', ['url' => '/uploads/.htaccess'])->status);
+        self::assertFileExists($this->dir . '/public/assets/img/logo.png');
+    }
+
+    /* ---- people ---- */
+
+    public function test_changing_the_password_signs_out_other_devices(): void
+    {
+        $this->setUpOwner();
+        $phone = $this->session;
+        self::assertSame(422, $this->post('/admin/account/password', ['current' => 'wrong', 'password' => 'another long one'])->status);
+        self::assertSame(422, $this->post('/admin/account/password', ['current' => self::PASSWORD, 'password' => 'short'])->status);
+        self::assertSame(303, $this->post('/admin/account/password', ['current' => self::PASSWORD, 'password' => 'another long one'])->status);
+        self::assertSame(200, $this->get('/admin')->status);
+        self::assertSame(303, $this->app->handle(new Request('GET', '/admin'), $phone)->status);
+    }
+
+    public function test_adding_and_removing_people(): void
+    {
+        $this->setUpOwner();
+        $new = ['name' => 'Rucha', 'email' => 'rucha@example.com', 'password' => 'a long password'];
+        self::assertSame(303, $this->post('/admin/account/add', $new)->status);
+        self::assertSame(422, $this->post('/admin/account/add', $new)->status, 'one account per email');
+        $rucha = [];
+        $this->app->handle(new Request('GET', '/admin/login'), $rucha);
+        self::assertSame(303, $this->post('/admin/login', $new, [], $rucha)->status);
+        $users = json_decode((string) file_get_contents($this->dir . '/storage/users.json'), true);
+        self::assertStringNotContainsString('a long password', (string) file_get_contents($this->dir . '/storage/users.json'));
+        self::assertSame(422, $this->post('/admin/account/remove', ['id' => $users[0]['id']])->status, 'you cannot remove yourself');
+        self::assertSame(303, $this->post('/admin/account/remove', ['id' => $users[1]['id']])->status);
+        self::assertSame('/admin/login', $this->app->handle(new Request('GET', '/admin'), $rucha)->headers['Location']);
+    }
+
+    /* ---- overview and seo ---- */
+
+    public function test_the_overview_counts_real_content(): void
+    {
+        $this->setUpOwner();
+        $x = self::dom($this->get('/admin')->body);
+        $stat = static fn (string $k): string => trim($x->evaluate("string(//*[@data-stat='$k'])"));
+        self::assertSame('15', $stat('films'));
+        self::assertSame('8', $stat('videos'));
+        self::assertSame('36', $stat('clients'));
+        self::assertSame('100%', $stat('seo'));
+    }
+
+    public function test_the_seo_check_finds_problems(): void
+    {
+        $this->setUpOwner();
+        $pages = self::defaults()['seo']['pages'];
+        $pages[1]['title'] = 'Work';
+        $pages[2]['description'] = $pages[3]['description'];
+        $this->change('seo', ['pages' => $pages, 'allow_indexing' => false]);
+        $x = self::dom($this->get('/admin/seo')->body);
+        $failed = [];
+        foreach ($x->query('//*[@data-check][@data-ok="0"]/@data-check') as $n) {
+            $failed[] = $n->nodeValue;
+        }
+        sort($failed);
+        self::assertSame(['services-description-unique', 'site-indexing', 'skybug-ai-description-unique', 'work-title-length'], $failed);
+    }
+}

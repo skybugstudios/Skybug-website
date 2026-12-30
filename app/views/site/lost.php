@@ -1,0 +1,1 @@
+<?= $part('site/phead', ['s' => ['label' => '404', 'title' => "This scene didn't make the final cut.", 'text' => ''], 'extra' => '<p style="margin-top:30px"><a class="btn y" href="/">Back to home <i>→</i></a></p>']) ?>
