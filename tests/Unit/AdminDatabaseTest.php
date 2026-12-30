@@ -14,7 +14,7 @@ final class AdminDatabaseTest extends AdminTest
 {
     use UsesDatabase;
 
-    private const KEY = 'a-setup-key-only-the-owner-knows';
+    private const EMAIL = 'Het@Example.com';
 
     protected function setUp(): void
     {
@@ -31,12 +31,19 @@ final class AdminDatabaseTest extends AdminTest
 
     protected function env(): array
     {
-        return ['SKYBUG_HOSTED' => '1', 'DATABASE_URL' => self::databaseUrl(), 'SKYBUG_SETUP_KEY' => self::KEY . "\n"];
+        return ['SKYBUG_HOSTED' => '1', 'DATABASE_URL' => self::databaseUrl(), 'ADMIN_EMAIL' => self::EMAIL . "\n", 'ADMIN_PASSWORD' => self::PASSWORD . "\n"];
     }
 
-    protected function setupKey(): string
+    protected function setUpOwner(): void
     {
-        return self::KEY;
+        self::assertSame(303, $this->signIn(self::EMAIL, self::PASSWORD));
+    }
+
+    private function signIn(string $email, string $password): int
+    {
+        $this->session = [];
+        $this->get('/admin/login');
+        return $this->post('/admin/login', ['email' => $email, 'password' => $password])->status;
     }
 
     private function restart(array $env): void
@@ -44,35 +51,80 @@ final class AdminDatabaseTest extends AdminTest
         $this->app = new App(self::root(), $this->dir . '/public', \Skybug\Platform::fromEnv($env + $this->env(), self::root(), $this->dir . '/public'));
     }
 
+    public function test_the_panel_asks_for_setup_before_anything_else(): void
+    {
+        foreach (['/admin', '/admin/setup', '/admin/edit/home'] as $p) {
+            self::assertSame('/admin/login', $this->get($p)->headers['Location'] ?? null, "$p goes straight to the sign-in page");
+        }
+        self::assertSame(200, $this->get('/admin/login')->status);
+    }
+
+    public function test_setup_needs_the_key_from_the_server(): void
+    {
+        $this->get('/admin/login');
+        $r = $this->post('/admin/setup', ['key' => '', 'name' => 'X', 'email' => 'x@example.com', 'password' => self::PASSWORD]);
+        self::assertSame('/admin/login', $r->headers['Location'] ?? null, 'a stranger can never create an account');
+        self::assertSame(['het@example.com'], array_column($this->people(), 'email'));
+        self::assertSame(422, $this->signIn(self::EMAIL, 'not the password'));
+    }
+
     public function test_setup_closes_after_the_first_account(): void
     {
         $this->setUpOwner();
-        self::assertSame('/admin', $this->get('/admin/setup')->headers['Location'] ?? null);
-        $other = [];
-        $this->app->handle(new \Skybug\Request('GET', '/admin/login'), $other);
-        self::assertSame(303, $this->post('/admin/setup', ['key' => self::KEY, 'name' => 'X', 'email' => 'x@example.com', 'password' => self::PASSWORD], [], $other)->status);
+        $this->setUpOwner();
         self::assertCount(1, $this->people());
+        self::assertSame('/admin', $this->get('/admin/setup')->headers['Location'] ?? null);
     }
 
-    public function test_setup_explains_a_missing_or_weak_key(): void
+    public function test_the_panel_says_which_vercel_setting_is_missing_or_wrong(): void
     {
-        foreach (['', 'short'] as $key) {
-            $this->restart(['SKYBUG_SETUP_KEY' => $key]);
-            self::assertStringContainsString('SKYBUG_SETUP_KEY', self::text($this->get('/admin/setup')->body));
-            $r = $this->post('/admin/setup', ['key' => $key, 'name' => 'X', 'email' => 'x@example.com', 'password' => self::PASSWORD]);
-            self::assertSame(422, $r->status);
+        foreach ([
+            [['ADMIN_EMAIL' => ''], 'ADMIN_EMAIL'],
+            [['ADMIN_EMAIL' => 'het'], 'ADMIN_EMAIL'],
+            [['ADMIN_PASSWORD' => ''], 'ADMIN_PASSWORD'],
+            [['ADMIN_PASSWORD' => 'tooshort1'], 'ADMIN_PASSWORD'],
+        ] as [$env, $name]) {
+            $this->restart($env);
+            $r = $this->get('/admin');
+            self::assertSame(503, $r->status);
+            self::assertStringContainsString($name, self::text($r->body));
+            self::assertStringNotContainsString('tooshort1', $r->body);
             self::assertSame([], $this->people());
         }
     }
 
-    public function test_the_setup_key_cannot_be_guessed_over_and_over(): void
+    public function test_a_password_changed_in_the_panel_stays_changed(): void
     {
-        $this->get('/admin/setup');
-        $try = fn (string $key): int => $this->post('/admin/setup', ['key' => $key, 'name' => 'X', 'email' => 'x@example.com', 'password' => self::PASSWORD])->status;
-        for ($i = 0; $i < 5; $i++) {
-            self::assertSame(422, $try('wrong'));
-        }
-        self::assertSame(429, $try(self::KEY));
+        $this->setUpOwner();
+        $this->post('/admin/account/password', ['current' => self::PASSWORD, 'password' => 'a different password']);
+        self::assertSame(422, $this->signIn(self::EMAIL, self::PASSWORD));
+        self::assertSame(303, $this->signIn(self::EMAIL, 'a different password'));
+    }
+
+    public function test_a_new_password_in_vercel_resets_a_forgotten_one(): void
+    {
+        $this->setUpOwner();
+        $old = $this->session;
+        $this->restart(['ADMIN_PASSWORD' => 'chosen again in vercel']);
+        self::assertSame(422, $this->signIn(self::EMAIL, self::PASSWORD));
+        self::assertSame(303, $this->signIn(self::EMAIL, 'chosen again in vercel'));
+        self::assertCount(1, $this->people());
+        $this->session = $old;
+        self::assertSame('/admin/login', $this->get('/admin')->headers['Location'] ?? null, 'older sessions end');
+    }
+
+    public function test_the_panel_keeps_working_after_the_vercel_settings_are_removed(): void
+    {
+        $this->setUpOwner();
+        $this->restart(['ADMIN_EMAIL' => '', 'ADMIN_PASSWORD' => '']);
+        self::assertSame(303, $this->signIn(self::EMAIL, self::PASSWORD));
+    }
+
+    public function test_the_password_is_never_stored_as_text(): void
+    {
+        $this->setUpOwner();
+        $rows = (new Database(self::databaseUrl()))->run('SELECT data FROM skybug_docs')->fetchAll(\PDO::FETCH_COLUMN);
+        self::assertStringNotContainsString(self::PASSWORD, implode($rows));
     }
 
     public function test_without_a_database_the_website_works_and_the_panel_says_what_to_do(): void

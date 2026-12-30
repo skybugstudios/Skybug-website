@@ -8,13 +8,13 @@ const ROOT = path.resolve(__dirname, '../..');
 
 /** Runs the Docker image the way Vercel does, against the empty database in SKYBUG_TEST_DB. */
 function container(port) {
-  const db = process.env.SKYBUG_TEST_DB, key = 'browser-test-setup-key';
+  const db = process.env.SKYBUG_TEST_DB, owner = { email: 'owner@example.com', password: 'a long password' };
   execFileSync('psql', [db, '-qc', 'DROP TABLE IF EXISTS skybug_docs, skybug_files, skybug_sessions'], { stdio: 'ignore' });
   const docker = (...args) => execFileSync('docker', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
   // --read-only: Vercel keeps nothing that is written, so writing anywhere but /tmp must never be needed.
-  const id = docker('run', '-d', '--rm', '--read-only', '--tmpfs', '/tmp', '--tmpfs', '/run', '--network', 'host', '-e', `DATABASE_URL=${db}`, '-e', `SKYBUG_SETUP_KEY=${key}`, '-e', 'HTTPS_PROXY=http://127.0.0.1:9',
+  const id = docker('run', '-d', '--rm', '--read-only', '--tmpfs', '/tmp', '--tmpfs', '/run', '--network', 'host', '-e', `DATABASE_URL=${db}`, '-e', `ADMIN_EMAIL=${owner.email}`, '-e', `ADMIN_PASSWORD=${owner.password}`, '-e', 'HTTPS_PROXY=http://127.0.0.1:9',
     process.env.SKYBUG_E2E_IMAGE, 'sh', '-c', `mkdir -p /run/apache2 /run/lock && sed 's/Listen 80/Listen ${port}/' /etc/apache2/ports.conf > /tmp/ports.conf && sed -e 's#^Include ports.conf#Include /tmp/ports.conf#' /etc/apache2/apache2.conf > /tmp/apache2.conf && sed 's/:80>/:${port}>/' /etc/apache2/sites-available/000-default.conf > /tmp/site.conf && sed -i 's#^IncludeOptional sites-enabled.*#Include /tmp/site.conf#' /tmp/apache2.conf && exec apache2-foreground -d /etc/apache2 -f /tmp/apache2.conf`);
-  return { key: () => key, log: () => execFileSync('sh', ['-c', `docker logs ${id} 2>&1`], { encoding: 'utf8' }), stop: () => docker('kill', id) };
+  return { owner, log: () => execFileSync('sh', ['-c', `docker logs ${id} 2>&1`], { encoding: 'utf8' }), stop: () => docker('kill', id) };
 }
 
 /** Runs the website with PHP's own server against an empty storage folder. */
@@ -38,7 +38,7 @@ async function start(port) {
   }
   const browser = await chromium.launch();
   return {
-    base, browser, log: server.log, setupKey: server.key,
+    base, browser, log: server.log, setupKey: server.key, owner: server.owner,
     /** A page that records every browser error. Other websites are blocked, so tests don't depend on them. */
     async page(options = {}) {
       const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, ...options });

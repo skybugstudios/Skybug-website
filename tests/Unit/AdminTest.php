@@ -193,7 +193,7 @@ class AdminTest extends AppTestCase
         self::assertSame(200, $r->status);
         self::assertSame($this->store()->revision('home'), json_decode($r->body, true)['revision']);
         self::assertStringContainsString('New headline', $this->get('/')->body);
-        self::assertSame('Het', $this->store()->backups()[0]['user']);
+        self::assertSame($this->people()[0]['name'], $this->store()->backups()[0]['user']);
     }
 
     public function test_mistakes_are_reported_and_nothing_is_saved(): void

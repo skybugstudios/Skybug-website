@@ -52,6 +52,12 @@ final class Admin
             }
         }
         $this->auth->token($session);
+        if ($this->platform->hosted && !$this->auth->users()) {
+            if ($problem = $this->auth->ownerProblem()) {
+                return new Response($this->view->render('admin/refused', ['title' => 'Choose your sign-in', 'message' => "$problem In Vercel, open this project’s Settings, then Environment Variables. Redeploy after you save."]), 503);
+            }
+            $this->auth->applyOwner();
+        }
         if (!$this->auth->users()) {
             return $path === '/admin/setup' ? $this->setup($request, $session) : Response::redirect('/admin/setup');
         }
@@ -270,6 +276,7 @@ final class Admin
         if (!$this->auth->allowAttempt($email, $ip)) {
             return $this->door('login', 'Sign in', $request, $session, ['form' => 'Too many tries. Wait 15 minutes, then try again.'], 429);
         }
+        $this->auth->applyOwner();
         $user = $this->auth->check($email, $request->text('password'));
         if (!$user) {
             return $this->door('login', 'Sign in', $request, $session, ['form' => 'That email and password don’t match. Check both and try again.'], 422);
@@ -288,7 +295,7 @@ final class Admin
     private function door(string $template, string $title, Request $request, array &$session, array $errors = [], int $status = 200): Response
     {
         return new Response($this->view->render('admin/door', [
-            'template' => $template, 'title' => $title, 'errors' => $errors, 'hosted' => $this->platform->hosted, 'keySet' => $this->auth->setupKeyIsSet(), 'csrf' => $this->auth->token($session),
+            'template' => $template, 'title' => $title, 'errors' => $errors, 'csrf' => $this->auth->token($session),
             'old' => ['name' => $request->text('name'), 'email' => $request->text('email')],
         ]), $status);
     }

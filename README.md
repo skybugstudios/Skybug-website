@@ -27,12 +27,13 @@ Links to other websites open in a new tab.
 `vercel.json` tells Vercel to build the `Dockerfile`, so no build settings are needed.
 
 1. In the project, open **Storage**, create a **Neon** Postgres database and connect it to the **Production** environment only. Leave the prefix empty, so the variable is called `DATABASE_URL`.
-2. In **Settings → Environment Variables**, add `SKYBUG_SETUP_KEY` for Production. Make up at least 16 characters and keep them private.
+2. In **Settings → Environment Variables**, add `ADMIN_EMAIL` and `ADMIN_PASSWORD` for Production. The password needs at least 10 characters. Mark it as sensitive.
 3. Redeploy. New variables only reach new deployments.
-4. Open `/admin`, enter the setup key and create your account. You can then delete the variable.
+4. Open `/admin` and sign in with that email and password.
 
 The tables are created on the first visit. Good to know:
 
+- You can change your password in the panel under **Account and people**. If you forget it, set a new `ADMIN_PASSWORD` in Vercel and redeploy.
 - Until a database is connected, the website shows its starting content and `/admin` asks for one.
 - If the database can't be reached, visitors see the last copy or the starting content. The panel shows an error.
 - Uploads stop at 4 MB, because Vercel refuses bigger requests. Bigger photos are shrunk in the browser. Put longer videos on YouTube or Google Drive.
