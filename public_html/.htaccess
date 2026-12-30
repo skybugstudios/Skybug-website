@@ -8,6 +8,9 @@ DirectoryIndex index.php
   # Never serve hidden files, except the folder used for SSL certificates.
   RewriteRule (^|/)\.(?!well-known/) - [F]
 
+  # Robots looking for WordPress get a short answer that never starts the website.
+  RewriteRule ^(wp-(admin|includes|content|json|login\.php|cron\.php)|xmlrpc\.php|cgi-bin)(/|$) - [R=404,L]
+
   # Real files go out directly. Everything else is a page.
   RewriteCond %{REQUEST_FILENAME} -f
   RewriteRule !\.php$ - [L]
@@ -16,7 +19,7 @@ DirectoryIndex index.php
 
 <IfModule mod_headers.c>
   <FilesMatch "\.(css|js|woff2|svg|png|jpe?g|webp|gif|mp4|webm)$">
-    Header set Cache-Control "public, max-age=604800, s-maxage=604800"
+    Header set Cache-Control "public, max-age=2592000, s-maxage=2592000"
     Header set X-Content-Type-Options "nosniff"
   </FilesMatch>
 </IfModule>

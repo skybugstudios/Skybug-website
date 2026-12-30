@@ -7,7 +7,7 @@ const { start, layout } = require('./helpers');
 let s, page;
 const uploads = [];
 const toast = t => page.locator('.toast', { hasText: t }).waitFor();
-const save = async () => { await page.click('#save'); await toast('Saved. Your changes are live.'); await page.locator('.toast').evaluateAll(t => t.forEach(x => x.remove())); };
+const save = async () => { await page.click('#save'); await toast(/^Saved\. (Your changes are live|Visitors see it within 15 minutes)\.$/); await page.locator('.toast').evaluateAll(t => t.forEach(x => x.remove())); };
 const siteText = async p => (await fetch(s.base + p)).text();
 
 before(async () => { s = await start(8612); page = await s.page(); });
@@ -32,6 +32,21 @@ test('the first sign-in', async () => {
   await page.click('text=Create account');
   await page.waitForURL('**/admin');
   assert.equal(await page.locator('.welcome h2').innerText(), 'Welcome back, Het');
+});
+
+test('a password can be shown and hidden', async () => {
+  const visitor = await s.page({ viewport: { width: 375, height: 740 } });
+  await visitor.goto(s.base + '/admin/login');
+  const box = visitor.locator('[name=password]');
+  await box.fill('a long password');
+  await visitor.click('button:text("Show")');
+  assert.equal(await box.getAttribute('type'), 'text');
+  assert.equal(await box.inputValue(), 'a long password');
+  await visitor.click('button:text("Hide")');
+  assert.equal(await box.getAttribute('type'), 'password');
+  if (process.env.SHOT) { await visitor.click('button:text("Show")'); await visitor.screenshot({ path: process.env.SHOT }); }
+  assert.deepEqual(visitor.problems, []);
+  await visitor.context().close();
 });
 
 test('every panel page is clean on desktop and phone, in both themes', async () => {
@@ -113,7 +128,7 @@ test('a Google Drive video can be added and saved from the side sheet', async ()
   await box('showcase.0.format').fill('AI film');
   await box('showcase.0.line').fill('Made with AI.');
   await page.click('.sheet >> text=Save changes');
-  await toast('Saved. Your changes are live.');
+  await toast(/^Saved\. (Your changes are live|Visitors see it within 15 minutes)\.$/);
   await page.locator('.sheet').waitFor({ state: 'detached' });
   assert.match(await siteText('/skybug-ai'), new RegExp(`data-play="https://drive.google.com/file/d/${DRIVE}/preview"`));
 });
@@ -140,7 +155,7 @@ test('an added film that was never filled in goes away again', async () => {
   await page.keyboard.press('Escape');
   await page.locator('.sheet').waitFor({ state: 'detached' });
   assert.equal(await page.locator('.pcard').count(), n);
-  assert.equal(await page.locator('#state').innerText(), 'All changes are live');
+  assert.equal(await page.locator('#state').innerText(), await page.locator('#savebar').getAttribute('data-live'));
 });
 
 test('mistakes open the film they are in and nothing goes live', async () => {
@@ -234,7 +249,7 @@ test('a team photo can be uploaded from the side sheet', async () => {
   await page.setInputFiles('dialog:not(.sheet) input[type=file]', { name: 'New face.webp', mimeType: 'image/webp', buffer: fs.readFileSync(path.resolve(__dirname, '../../public_html/assets/team/het.webp')) });
   await page.locator('dialog:not(.sheet)').waitFor({ state: 'detached' });
   await page.click('.sheet >> text=Save changes');
-  await toast('Saved. Your changes are live.');
+  await toast(/^Saved\. (Your changes are live|Visitors see it within 15 minutes)\.$/);
   const url = (await siteText('/about')).match(/\/uploads\/new-face-[0-9a-f]+\.webp/)[0];
   uploads.push(url);
   await page.goto(s.base + '/admin/media');

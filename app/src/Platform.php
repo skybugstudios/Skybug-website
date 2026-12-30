@@ -17,6 +17,8 @@ final class Platform
         public readonly ?\SessionHandlerInterface $sessions = null,
         public readonly string $keyFile = '',
         public readonly string $sessionDir = '',
+        /** Hosted: a folder for copies that may vanish at any time. */
+        public readonly string $copies = '',
     ) {
     }
 
@@ -26,12 +28,13 @@ final class Platform
         $hosted = ($env['SKYBUG_HOSTED'] ?? '') === '1';
         $url = trim($env['DATABASE_URL'] ?? '') ?: trim($env['POSTGRES_URL'] ?? '');
         if ($hosted) {
+            $copies = ($env['SKYBUG_COPIES'] ?? '') ?: sys_get_temp_dir() . '/skybug';
             $owner = [trim($env['ADMIN_EMAIL'] ?? ''), trim($env['ADMIN_PASSWORD'] ?? '')];
             if ($url === '') {
-                return new self(new NoStorage(), new FolderFiles($publicDir . '/uploads'), true, ...$owner);
+                return new self(new NoStorage(), new FolderFiles($publicDir . '/uploads'), true, ...$owner, copies: $copies);
             }
             $db = new Database($url);
-            return new self(new DatabaseStorage($db), new DatabaseFiles($db), true, $owner[0], $owner[1], new DatabaseSessions($db));
+            return new self(new DatabaseStorage($db), new DatabaseFiles($db, $copies . '/files'), true, $owner[0], $owner[1], new DatabaseSessions($db), copies: $copies);
         }
         $dir = ($env['SKYBUG_STORAGE'] ?? '') ?: $root . '/storage';
         return new self(new FileStorage($dir), new FolderFiles($publicDir . '/uploads'), false, keyFile: $dir . '/setup-key.txt', sessionDir: $dir . '/sessions');

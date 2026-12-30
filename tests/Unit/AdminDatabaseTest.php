@@ -31,7 +31,7 @@ final class AdminDatabaseTest extends AdminTest
 
     protected function env(): array
     {
-        return ['SKYBUG_HOSTED' => '1', 'DATABASE_URL' => self::databaseUrl(), 'ADMIN_EMAIL' => self::EMAIL . "\n", 'ADMIN_PASSWORD' => self::PASSWORD . "\n"];
+        return ['SKYBUG_HOSTED' => '1', 'SKYBUG_COPIES' => $this->dir . '/copies', 'DATABASE_URL' => self::databaseUrl(), 'ADMIN_EMAIL' => self::EMAIL . "\n", 'ADMIN_PASSWORD' => self::PASSWORD . "\n"];
     }
 
     protected function setUpOwner(): void
@@ -136,6 +136,54 @@ final class AdminDatabaseTest extends AdminTest
         self::assertStringContainsString('Connect a database', self::text($r->body));
         self::assertSame('noindex, nofollow', $r->headers['X-Robots-Tag']);
         self::assertFileDoesNotExist($this->dir . '/storage/setup-key.txt');
+    }
+
+    public function test_vercel_keeps_public_pages_so_the_database_can_sleep(): void
+    {
+        foreach (['/', '/work', '/sitemap.xml', '/robots.txt', '/no-such-page'] as $p) {
+            $h = $this->get($p)->headers;
+            self::assertMatchesRegularExpression('/^max-age=(900|89\d), stale-if-error=86400$/', $h['Vercel-CDN-Cache-Control'] ?? '', $p);
+            self::assertSame('public, max-age=0, must-revalidate', $h['Cache-Control'], "$p: browsers always ask Vercel");
+        }
+        $this->setUpOwner();
+        self::assertArrayNotHasKey('Vercel-CDN-Cache-Control', $this->get('/admin')->headers);
+    }
+
+    public function test_the_panel_can_show_a_page_before_visitors_get_it(): void
+    {
+        $this->setUpOwner();
+        $this->get('/');
+        $this->change('home', ['hero_text' => 'Fresh from the panel']);
+        self::assertStringNotContainsString('Fresh from the panel', $this->get('/')->body);
+        $r = $this->get('/admin/view', ['page' => '/']);
+        self::assertStringContainsString('Fresh from the panel', $r->body);
+        self::assertSame('no-store', $r->headers['Cache-Control']);
+        self::assertArrayNotHasKey('Vercel-CDN-Cache-Control', $r->headers);
+        self::assertStringContainsString('/admin/view?page=', $this->get('/admin/edit/films')->body);
+        self::assertStringContainsString('within 15 minutes', $this->get('/admin/edit/films')->body);
+        $this->session = [];
+        self::assertSame('/admin/login', $this->get('/admin/view', ['page' => '/'])->headers['Location'] ?? null);
+    }
+
+    public function test_an_uploaded_file_is_read_from_the_database_once(): void
+    {
+        $this->setUpOwner();
+        $url = json_decode($this->post('/admin/media/upload', [], $this->file(self::png(), 'a.png'))->body, true)['file']['url'];
+        self::assertSame(200, $this->get($url)->status);
+        (new Database(self::databaseUrl()))->run("UPDATE skybug_files SET data = 'x'");
+        self::assertSame(self::png(), $this->get($url)->body);
+        $this->post('/admin/media/delete', ['url' => $url]);
+        self::assertSame(404, $this->get($url)->status);
+    }
+
+    public function test_uploads_stop_before_the_database_is_full(): void
+    {
+        $this->setUpOwner();
+        (new Database(self::databaseUrl()))->run("INSERT INTO skybug_files (name, size, data) VALUES ('big-00000000.mp4', 838860800, 'x')");
+        $r = $this->post('/admin/media/upload', [], $this->file(self::png(), 'a.png'));
+        self::assertSame(422, $r->status);
+        self::assertStringContainsString('800 MB', $r->body);
+        self::assertStringContainsString('800 MB of 800 MB', self::text($this->get('/admin/media')->body));
     }
 
     public function test_sessions_live_in_the_database(): void

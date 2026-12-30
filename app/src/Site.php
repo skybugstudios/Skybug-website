@@ -7,20 +7,37 @@ namespace Skybug;
 /** The public website. */
 final class Site
 {
-    public function __construct(private ContentStore $store, private View $view, private string $copyFile = '')
+    public function __construct(private ContentStore $store, private View $view)
     {
     }
 
     public function handle(Request $request): Response
     {
+        $visit = $this->store->forVisitors();
+        $r = $this->answer($request, $visit['content'], $visit['changed']);
+        if ($visit['keep'] > 0 && $r->status !== 405) {
+            // Vercel answers with this copy, so neither the server nor the database has to wake up.
+            $r->headers['Vercel-CDN-Cache-Control'] = "max-age={$visit['keep']}, stale-if-error=86400";
+            $r->headers['Cache-Control'] = 'public, max-age=0, must-revalidate';
+        }
+        return $r;
+    }
+
+    /** One page with the newest saved content, for the panel. */
+    public function preview(string $path): Response
+    {
+        return $this->answer(new Request('GET', in_array($path, Seo::PATHS, true) ? $path : '/'), $this->store->all(), 0);
+    }
+
+    private function answer(Request $request, array $content, int $changed): Response
+    {
         $path = '/' . trim($request->path, '/\\');
-        $content = $this->store->forVisitors($this->copyFile);
         $seo = new Seo($content);
         if (!in_array($request->method, ['GET', 'HEAD'], true)) {
             return new Response('Method not allowed', 405, ['Allow' => 'GET, HEAD', 'Content-Type' => 'text/plain; charset=utf-8']);
         }
         if ($path === '/sitemap.xml') {
-            return new Response($seo->sitemap($this->store->lastModified()), 200, ['Content-Type' => 'application/xml; charset=utf-8']);
+            return new Response($seo->sitemap($changed), 200, ['Content-Type' => 'application/xml; charset=utf-8']);
         }
         if ($path === '/robots.txt') {
             return new Response($seo->robots(), 200, ['Content-Type' => 'text/plain; charset=utf-8']);

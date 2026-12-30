@@ -39,7 +39,7 @@ $link = static fn (array $l): string => '<li><a href="' . $e($l['to']) . '"' . (
       <h1><?= $e($title) ?></h1>
       <div class="bar-end">
         <button class="iconbtn" id="theme" type="button" aria-label="Switch between light and dark"><span class="sun"><?= $part('admin/icon', ['name' => 'moon']) ?></span><span class="moon"><?= $part('admin/icon', ['name' => 'sun']) ?></span></button>
-        <a class="btn" href="<?= $e($section['view'] ?? '/') ?>" target="_blank" rel="noopener"><?= $part('admin/icon', ['name' => 'external']) ?><span>View website</span></a>
+        <?php [$path, $spot] = explode('#', $section['view'] ?? '/', 2) + [1 => ''] ?><a class="btn" href="/admin/view?page=<?= $e(rawurlencode($path) . ($spot !== '' ? "#$spot" : '')) ?>" target="_blank" rel="noopener"><?= $part('admin/icon', ['name' => 'external']) ?><span>View website</span></a>
       </div>
     </header>
     <main id="main" tabindex="-1">

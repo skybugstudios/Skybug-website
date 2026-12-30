@@ -97,6 +97,25 @@ class AdminTest extends AppTestCase
         self::assertSame(200, $this->get('/admin')->status);
     }
 
+    public function test_every_password_box_has_a_show_button(): void
+    {
+        $pages = [$this->get('/admin/setup')->body, $this->get('/admin/login')->body];
+        $this->setUpOwner();
+        $pages[] = $this->get('/admin/account')->body;
+        $this->session = [];
+        $pages[] = $this->get('/admin/login')->body;
+        $seen = 0;
+        foreach ($pages as $html) {
+            $x = self::dom($html);
+            foreach ($x->query('//input[@type="password"]') as $box) {
+                self::assertInstanceOf(\DOMElement::class, $box);
+                self::assertSame(1, $x->query('//button[@type="button"][@data-peek][@aria-controls="' . $box->getAttribute('id') . '"]')->length);
+                $seen++;
+            }
+        }
+        self::assertGreaterThanOrEqual(4, $seen);
+    }
+
     public function test_unknown_email_and_wrong_password_look_the_same(): void
     {
         $this->setUpOwner();
@@ -389,12 +408,13 @@ class AdminTest extends AppTestCase
         self::assertSame([206, substr($bytes, 1, 3), "bytes 1-3/$size"], [$r->status, $r->body, $r->headers['Content-Range']]);
         self::assertSame(substr($bytes, 10), $ask(['range' => 'bytes=10-'])->body);
         self::assertSame(substr($bytes, -4), $ask(['range' => 'bytes=-4'])->body);
+        self::assertSame([200, $bytes], [$ask(['range' => 'bytes=0-'])->status, $ask(['range' => 'bytes=0-'])->body], 'sent whole, because Vercel only keeps whole files');
         self::assertSame(200, $ask(['range' => 'bytes=0-1,4-5'])->status, 'several parts at once is optional, so send it all');
         $r = $ask(['range' => "bytes=$size-"]);
         self::assertSame([416, "bytes */$size"], [$r->status, $r->headers['Content-Range']]);
         $whole = $ask([]);
         self::assertSame((string) $size, $whole->headers['Content-Length']);
-        self::assertStringContainsString('max-age', $whole->headers['Cache-Control']);
+        self::assertSame('public, max-age=2592000, s-maxage=2592000, immutable', $whole->headers['Cache-Control']);
         self::assertSame(304, $ask(['if-none-match' => $whole->headers['ETag']])->status);
         self::assertSame(405, $ask([], 'DELETE')->status);
         self::assertSame(404, $this->get('/uploads/.htaccess')->status);
