@@ -75,7 +75,8 @@ final class Admin
         return match ($isPost ? "POST $area/$rest" : "GET $area/$rest") {
             'GET /' => $this->overview($user, $session),
             'GET seo/' => $this->page('seo', 'SEO check', $user, $session, ['checks' => SeoAudit::run($this->store->all(), $this->media), 'pages' => $this->schema['seo']['fields']['pages']['fields']['page']['options']]),
-            'GET media/' => $this->page('media', 'All files', $user, $session, ['files' => $this->withUse(), 'limit' => MediaLibrary::limit()]),
+            'GET media/' => $this->page('media', 'All files', $user, $session, ['files' => $this->withUse(), 'space' => $this->media->space(), 'limit' => MediaLibrary::limit()]),
+            'GET view/' => (new Site($this->store, $this->view))->preview(is_string($request->query['page'] ?? null) ? $request->query['page'] : '/'),
             'GET video/' => $this->video($request->query['link'] ?? ''),
             'GET media/list' => Response::json(['files' => $this->media->files()]),
             'POST media/upload' => $this->upload($request),
@@ -103,7 +104,7 @@ final class Admin
         unset($session['notice']);
         return new Response($this->view->render('admin/layout', $vars + [
             'template' => $template, 'title' => $title, 'user' => $user, 'csrf' => $this->auth->token($session), 'schema' => $this->schema, 'panel' => $this->panel,
-            'notice' => $notice, 'current' => $template, 'uploadLimit' => MediaLibrary::limitBytes(), 'siteName' => $this->store->all()['site']['name'],
+            'notice' => $notice, 'hosted' => $this->platform->hosted, 'current' => $template, 'uploadLimit' => MediaLibrary::limitBytes(), 'siteName' => $this->store->all()['site']['name'],
         ]), $status);
     }
 
@@ -209,7 +210,7 @@ final class Admin
     {
         try {
             $this->store->restore($request->text('id'), $user['name']);
-            $session['notice'] = 'The website is back to that version. You can undo this from the top of the list.';
+            $session['notice'] = 'The website is back to that version. ' . ($this->platform->hosted ? 'Visitors see it within 15 minutes. ' : '') . 'You can undo this from the top of the list.';
         } catch (\InvalidArgumentException $e) {
             $session['notice'] = $e->getMessage();
         }

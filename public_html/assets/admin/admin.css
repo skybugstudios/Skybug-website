@@ -53,6 +53,7 @@ main{max-width:1240px;margin:0 auto;padding:24px 32px 120px}
 .f{margin-bottom:18px}.f>label,.f>.lb{display:block;font-weight:600;margin-bottom:6px}.f small{display:block;color:var(--soft);font-size:14px;margin-top:5px}.f small:empty{display:none}.f.bad small.err,.f.bad>small,.bad .err{color:var(--red)}
 .f input:not([type=checkbox],[type=color],[type=file]),.f textarea,.f select{width:100%;min-height:42px;padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:var(--bg)}
 .f textarea{min-height:84px;resize:vertical;line-height:1.5;field-sizing:content}.f :is(input,textarea,select):focus{outline:2px solid var(--ink);outline-offset:-1px}.f [aria-invalid=true]{border-color:var(--red)!important}
+.pw{display:block;position:relative}.f .pw input{padding-right:68px}.pw button{position:absolute;inset:0 0 0 auto;min-width:60px;padding:0 14px;border:0;border-radius:9px;background:none;color:var(--ink);font-weight:600;font-size:14px;cursor:pointer}.pw button:hover{text-decoration:underline}.pw button:focus-visible{outline:2px solid var(--ink);outline-offset:-4px}.pw button[hidden]{display:none}
 .row{display:flex;gap:8px;align-items:center}.row input{flex:1}
 .count{float:right;color:var(--soft);font-weight:500;font-size:13px;font-variant-numeric:tabular-nums}.count.over{color:var(--red)}
 .f>label.check{display:flex;margin:0;gap:10px;align-items:center;min-height:42px;cursor:pointer}.f>.check input{width:20px;height:20px;accent-color:var(--main);flex:none}

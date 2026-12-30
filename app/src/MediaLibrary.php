@@ -11,7 +11,7 @@ final class MediaLibrary
     private const TYPES = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp', 'image/gif' => 'gif', 'video/mp4' => 'mp4', 'video/webm' => 'webm'];
     private const NAME = '~^/uploads/[a-z0-9][a-z0-9-]*\.(?:jpg|png|webp|gif|mp4|webm)$~';
 
-    public function __construct(private string $publicDir, private Files $files)
+    public function __construct(private string $publicDir, private Files $files, private int $space = 0)
     {
     }
 
@@ -46,8 +46,27 @@ final class MediaLibrary
         $base = trim(substr((string) preg_replace('/[^a-z0-9]+/', '-', strtolower($base)), 0, 60), '-') ?: 'file';
         $name = "$base-" . bin2hex(random_bytes(4)) . ".$ext";
         $size = (int) filesize($tmp);
+        if ($this->space && $this->used() + $size > $this->space) {
+            throw new \InvalidArgumentException('Your uploads have reached ' . self::mb($this->space) . ', the most your free database can hold. Delete files you don’t use, or add videos as YouTube or Google Drive links.');
+        }
         $this->files->put($name, $tmp);
         return self::describe("/uploads/$name", $size);
+    }
+
+    /** How full the upload space is, like "12 MB of 800 MB", or null when there is no limit. */
+    public function space(): ?string
+    {
+        return $this->space ? self::mb($this->used()) . ' of ' . self::mb($this->space) : null;
+    }
+
+    private function used(): int
+    {
+        return array_sum(array_column($this->files->all(), 'size'));
+    }
+
+    private static function mb(int $bytes): string
+    {
+        return ceil($bytes / 1048576) . ' MB';
     }
 
     public function delete(string $url): void
@@ -76,13 +95,14 @@ final class MediaLibrary
             return null;
         }
         // A name is never used twice, so it can stand for the contents.
-        $headers = ['Cache-Control' => 'public, max-age=604800, s-maxage=86400', 'ETag' => '"' . $name . '"', 'Accept-Ranges' => 'bytes'];
+        $headers = ['Cache-Control' => 'public, max-age=2592000, s-maxage=2592000, immutable', 'ETag' => '"' . $name . '"', 'Accept-Ranges' => 'bytes'];
         if (($request->headers['if-none-match'] ?? '') === $headers['ETag']) {
             return new Response('', 304, $headers);
         }
         $size = strlen($bytes);
         $status = 200;
-        if (preg_match('/^bytes=(\d*)-(\d*)$/', $request->headers['range'] ?? '', $m) && $m[1] . $m[2] !== '') {
+        // Vercel keeps a file only once it was sent whole, then cuts the parts itself. So "all of it, from 0" gets the whole file.
+        if (($request->headers['range'] ?? '') !== 'bytes=0-' && preg_match('/^bytes=(\d*)-(\d*)$/', $request->headers['range'] ?? '', $m) && $m[1] . $m[2] !== '') {
             $from = $m[1] === '' ? max(0, $size - (int) $m[2]) : (int) $m[1];
             $to = $m[1] === '' || $m[2] === '' ? $size - 1 : min((int) $m[2], $size - 1);
             if ($from > $to) {

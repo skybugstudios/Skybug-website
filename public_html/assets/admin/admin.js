@@ -2,6 +2,15 @@
 const $ = (s, el = document) => el.querySelector(s);
 const csrf = document.body.dataset.csrf;
 
+/* Show and hide passwords. Hidden again before sending, so browsers still offer to save them. */
+document.querySelectorAll('[data-peek]').forEach(b => {
+  const box = b.previousElementSibling, name = b.getAttribute('aria-label').slice(5);
+  const show = on => { box.type = on ? 'text' : 'password'; b.textContent = on ? 'Hide' : 'Show'; b.setAttribute('aria-label', `${b.textContent} ${name}`); };
+  b.hidden = false;
+  b.addEventListener('click', () => show(box.type === 'password'));
+  box.form.addEventListener('submit', () => show(false));
+});
+
 /** el('a.btn', {href: '/'}, 'text', node) */
 function el(spec, props = {}, ...kids) {
   const [tag, ...classes] = spec.split('.');
@@ -171,7 +180,7 @@ if (source) {
   let problems = {};
   let data = E.data, revision = E.revision, saved = JSON.stringify(data), ids = 0;
   const dirty = () => JSON.stringify(data) !== saved;
-  const changed = () => { root.querySelector('.tabpanel')?.dispatchEvent(new Event('changed')); const d = dirty(); bar.classList.toggle('dirty', d); state.textContent = d ? 'You have unsaved changes' : 'All changes are live'; };
+  const changed = () => { root.querySelector('.tabpanel')?.dispatchEvent(new Event('changed')); const d = dirty(); bar.classList.toggle('dirty', d); state.textContent = d ? 'You have unsaved changes' : bar.dataset.live; };
   const blank = fields => Object.fromEntries(Object.entries(fields).map(([k, f]) => [k,
     f.type === 'list' || f.type === 'tags' ? [] : f.type === 'bool' ? false : f.type === 'number' ? 0 : f.type === 'gradient' ? '#2a2a2a,#c99a00' : f.type === 'select' ? Object.keys(f.options)[0] : '']));
   const slug = t => t.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -530,7 +539,7 @@ if (source) {
         /* Show what was stored: a pasted link comes back tidied. */
         data = r.data.data; saved = JSON.stringify(data); rebuild();
       } else saved = sent;
-      toast('Saved. Your changes are live.');
+      toast(bar.dataset.saved);
     } else {
       toast(r.data.error, { bad: true });
       if (r.data.errors) showErrors(r.data.errors);

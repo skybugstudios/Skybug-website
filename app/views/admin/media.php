@@ -5,7 +5,7 @@ foreach ($files as $f) {
 }
 $unused = count(array_filter($files, static fn (array $f): bool => !$f['used']));
 ?>
-<section class="drop" id="drop"><div><h2>Upload photos and clips</h2><p>JPG, PNG, WebP, GIF, MP4 or WebM, up to <?= $e($limit) ?> each. Bigger photos are shrunk to fit. Longer videos belong on YouTube or Google Drive: paste their link where you add the film.</p></div><label class="btn main"><?= $part('admin/icon', ['name' => 'upload']) ?><span>Choose files</span><input type="file" id="files" multiple accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm"></label></section>
+<section class="drop" id="drop"><div><h2>Upload photos and clips</h2><p>JPG, PNG, WebP, GIF, MP4 or WebM, up to <?= $e($limit) ?> each.<?= $space !== null ? ' ' . $e($space) . ' used.' : '' ?> Bigger photos are shrunk to fit. Longer videos belong on YouTube or Google Drive: paste their link where you add the film.</p></div><label class="btn main"><?= $part('admin/icon', ['name' => 'upload']) ?><span>Choose files</span><input type="file" id="files" multiple accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm"></label></section>
 <div class="tools"><div class="filters" role="group" aria-label="Show files used in"><button type="button" data-show="" aria-pressed="true">All</button><?php foreach ($sections as $key => $title): ?><button type="button" data-show="<?= $e($key) ?>" aria-pressed="false"><?= $e($title) ?></button><?php endforeach; if ($unused): ?><button type="button" data-show="-" aria-pressed="false">Not used</button><?php endif ?></div>
 <div class="search"><label class="vh" for="find">Find a file by name</label><input type="search" id="find" placeholder="Find a file"></div></div>
 <ul class="media" id="media">

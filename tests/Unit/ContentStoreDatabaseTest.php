@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Skybug\Tests\Unit;
 
+use Skybug\ContentStore;
 use Skybug\Database;
 use Skybug\DatabaseStorage;
 use Skybug\Storage;
@@ -64,20 +65,50 @@ final class ContentStoreDatabaseTest extends ContentStoreTest
         $s = $this->store();
         $s->save('home', ['title' => 'Mine', 'note' => ''], $s->revision('home'), 'Het');
         $copy = $this->dir . '/copy.json';
-        $down = new \Skybug\ContentStore($this->dir . '/default.json', new DatabaseStorage(new Database('postgres://x:y@127.0.0.1:1/none')));
+        $open = fn (string $url): ContentStore => new ContentStore($this->dir . '/default.json', new DatabaseStorage(new Database($url)), copyFile: $copy);
+        $down = $open('postgres://x:y@127.0.0.1:1/none');
+        $up = $open(self::databaseUrl());
         $log = ini_set('error_log', $this->dir . '/log.txt');
         try {
-            self::assertSame('Default', $down->forVisitors($copy)['home']['title'], 'no copy yet, so the starting content');
-            self::assertSame('Mine', $this->store()->forVisitors($copy)['home']['title']);
-            self::assertSame('Mine', $down->forVisitors($copy)['home']['title'], 'the last copy it saw');
-            self::assertGreaterThan(0, $down->lastModified());
+            $v = $down->forVisitors();
+            self::assertSame(['Default', 60], [$v['content']['home']['title'], $v['keep']], 'no copy yet, so the starting content, for a minute');
+            self::assertSame('Mine', $up->forVisitors()['content']['home']['title']);
+            $this->age($copy, 3600);
+            $v = $down->forVisitors();
+            self::assertSame(['Mine', 60], [$v['content']['home']['title'], $v['keep']], 'the last copy it saw');
+            self::assertGreaterThan(0, $v['changed']);
         } finally {
             ini_set('error_log', (string) $log);
         }
         file_put_contents($copy, '{broken');
-        self::assertSame('Mine', $this->store()->forVisitors($copy)['home']['title'], 'a damaged copy is replaced');
+        self::assertSame('Mine', $up->forVisitors()['content']['home']['title'], 'a damaged copy is replaced');
         self::assertStringNotContainsString('x:y', (string) file_get_contents($this->dir . '/log.txt'));
         $this->expectException(\PDOException::class);
         $down->all();
+    }
+
+    /** Neon's free plan only lasts the month if the database can sleep between reads. */
+    public function test_visitors_share_one_read_for_fifteen_minutes(): void
+    {
+        $copy = $this->dir . '/copy.json';
+        $store = new ContentStore($this->dir . '/default.json', $this->storage(), copyFile: $copy);
+        $v = $store->forVisitors();
+        self::assertSame(900, $v['keep']);
+        $elsewhere = $this->store();
+        $elsewhere->save('home', ['title' => 'New', 'note' => ''], $elsewhere->revision('home'), 'Het');
+        $this->age($copy, 600);
+        $v = $store->forVisitors();
+        self::assertSame('Default', $v['content']['home']['title'], 'the database is not asked again yet');
+        self::assertEqualsWithDelta(300, $v['keep'], 2);
+        $this->age($copy, 300);
+        self::assertSame('New', $store->forVisitors()['content']['home']['title']);
+        $store->save('home', ['title' => 'Newer', 'note' => ''], $store->revision('home'), 'Het');
+        self::assertSame('Newer', $store->forVisitors()['content']['home']['title'], 'saving drops the copy');
+    }
+
+    private function age(string $copy, int $seconds): void
+    {
+        $c = json_decode((string) file_get_contents($copy), true);
+        file_put_contents($copy, json_encode(['at' => $c['at'] - $seconds] + $c));
     }
 }

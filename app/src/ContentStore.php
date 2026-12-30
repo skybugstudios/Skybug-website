@@ -10,8 +10,11 @@ final class ContentStore
     private const BACKUP_ID = '/^\d{8}-\d{6}-\d{6}-[0-9a-f]{6}$/';
     private const NAME = 'content';
     private const BACKUPS = 'backups/';
+    /** How long visitors may see a copy, in seconds. It lets a free database sleep between reads. */
+    public const KEEP = 900;
+    private const KEEP_WHEN_DOWN = 60;
 
-    public function __construct(private string $defaultsFile, private Storage $storage, private int $keepBackups = 30)
+    public function __construct(private string $defaultsFile, private Storage $storage, private int $keepBackups = 30, private string $copyFile = '')
     {
     }
 
@@ -21,34 +24,53 @@ final class ContentStore
     }
 
     /**
-     * What visitors see. If the database can't be reached they get the last copy this server saw,
-     * or the starting content, rather than an error page. An empty $copyFile means no copy is kept.
+     * What visitors see. With a copy file the storage is read once every 15 minutes. If it can't be
+     * reached they get the last copy this server saw, or the starting content, rather than an error page.
+     *
+     * @return array{content:array,changed:int,keep:int} keep: for how many seconds this answer may be reused
      */
-    public function forVisitors(string $copyFile): array
+    public function forVisitors(): array
     {
-        try {
-            $saved = $this->storage->read(self::NAME);
-        } catch (\PDOException $e) {
-            error_log('The database could not be reached, showing a copy: ' . $e->getMessage());
-            return $this->over($this->copy($copyFile));
+        if ($this->copyFile === '') {
+            return ['content' => $this->all(), 'changed' => $this->lastModified(), 'keep' => 0];
         }
-        if ($copyFile !== '' && $saved && $saved !== $this->copy($copyFile)) {
+        $copy = $this->copy();
+        $keep = min(self::KEEP, ($copy['at'] ?? 0) + self::KEEP - time());
+        if ($keep <= 0) {
             try {
-                JsonFile::write($copyFile, $saved);
+                $copy = ['at' => time(), 'changed' => $this->storage->changed(self::NAME) ?? $this->defaultsDate(), 'saved' => $this->storage->read(self::NAME)];
+                $keep = self::KEEP;
+                JsonFile::write($this->copyFile, $copy);
+            } catch (\PDOException $e) {
+                error_log('The database could not be reached, showing a copy: ' . $e->getMessage());
+                $keep = self::KEEP_WHEN_DOWN;
             } catch (\RuntimeException $e) {
                 error_log('Could not keep a copy of the content: ' . $e->getMessage());
             }
         }
-        return $this->over($saved);
+        return ['content' => $this->over($copy['saved'] ?? []), 'changed' => $copy['changed'] ?? $this->defaultsDate(), 'keep' => $keep];
     }
 
-    private function copy(string $file): array
+    private function copy(): array
     {
         try {
-            return JsonFile::read($file);
+            return JsonFile::read($this->copyFile);
         } catch (\RuntimeException) {
             return [];
         }
+    }
+
+    /** After a change, this server reads the storage again for the next visitor. */
+    private function dropCopy(): void
+    {
+        if ($this->copyFile !== '' && is_file($this->copyFile)) {
+            unlink($this->copyFile);
+        }
+    }
+
+    private function defaultsDate(): int
+    {
+        return (int) filemtime($this->defaultsFile);
     }
 
     private function over(array $saved): array
@@ -73,7 +95,7 @@ final class ContentStore
         } catch (\PDOException) {
             $changed = null;
         }
-        return $changed ?? (int) filemtime($this->defaultsFile);
+        return $changed ?? $this->defaultsDate();
     }
 
     public function save(string $section, array $data, string $revision, string $user): void
@@ -87,6 +109,7 @@ final class ContentStore
             $saved[$section] = $data;
             $this->storage->write(self::NAME, $saved);
         });
+        $this->dropCopy();
     }
 
     /** @return list<array{id:string,at:string,section:string,user:string}> newest first */
@@ -110,6 +133,7 @@ final class ContentStore
             $this->backup($this->storage->read(self::NAME), 'restore', $user);
             $this->storage->write(self::NAME, $content);
         });
+        $this->dropCopy();
     }
 
     private function backup(array $content, string $section, string $user): void
