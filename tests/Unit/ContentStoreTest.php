@@ -139,4 +139,23 @@ class ContentStoreTest extends TestCase
         $s->restore($s->backups()[0]['id'], 'Het');
         self::assertSame($this->kept("a\0b 🎬 \\u0000"), $this->store()->all()['home']['title']);
     }
+
+    public function test_content_saved_before_the_video_box_existed_still_works(): void
+    {
+        file_put_contents($this->dir . '/default.json', json_encode([
+            'home' => ['reel_title' => 'Reel', 'reel_video' => 'https://youtu.be/aaaaaaaaaaa'],
+            'work' => ['categories' => []], 'featured' => ['items' => []], 'ai' => ['showcase' => []],
+        ]));
+        $old = static fn (string $yt, string $link): array => ['title' => 'T', 'youtube' => $yt, 'link' => $link];
+        $this->storage()->write('content', [
+            'home' => ['reel_title' => 'Mine', 'reel_youtube' => 'uD_TIbJluYM'],
+            'work' => ['categories' => [['name' => 'A', 'films' => [$old('uD_TIbJluYM', 'https://x.example/'), $old('', 'https://x.example/'), $old('', '')]]]],
+            'featured' => ['items' => [$old('uD_TIbJluYM', '')]],
+        ]);
+        $all = $this->store()->all();
+        self::assertSame(['reel_title' => 'Mine', 'reel_video' => 'https://youtu.be/uD_TIbJluYM'], $all['home']);
+        self::assertSame(['https://youtu.be/uD_TIbJluYM', 'https://x.example/', ''], array_column($all['work']['categories'][0]['films'], 'video'));
+        self::assertSame(['title', 'video', 'shape'], array_keys($all['featured']['items'][0]));
+        self::assertSame('wide', $all['featured']['items'][0]['shape']);
+    }
 }

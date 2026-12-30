@@ -32,7 +32,7 @@
     "hero_text": "Hello, we're Skybug Films. We make films people don't skip.",
     "hero_hint": "Move your cursor · scroll",
     "reel_title": "Showreel 2026",
-    "reel_youtube": "Zp5-TKsk9n4",
+    "reel_video": "https://youtu.be/Zp5-TKsk9n4",
     "intro_label": "Video production house · Ahmedabad",
     "intro_title": "A video production house.",
     "intro_text": "Crafting films that stop the scroll, move the room and sell the idea.",
@@ -102,8 +102,8 @@
         "line": "Agriculture, told cinematically.",
         "story": "For one of India’s largest cooperatives, we turned fields, farmers and fertiliser into a film with the scale of cinema.",
         "gradient": "#0f6b45,#1aa36b",
-        "youtube": "uD_TIbJluYM",
-        "link": "",
+        "video": "https://youtu.be/uD_TIbJluYM",
+        "shape": "wide",
         "image": "/assets/films/iffco.webp"
       },
       {
@@ -112,8 +112,8 @@
         "line": "Jewellery lit to sparkle on screen.",
         "story": "Macro lenses, controlled light and patient grading, so every stone catches the eye before the price does.",
         "gradient": "#4a3210,#c8963e",
-        "youtube": "MIVPLHvAMgk",
-        "link": "",
+        "video": "https://youtu.be/MIVPLHvAMgk",
+        "shape": "wide",
         "image": "/assets/films/aisshpra.webp"
       },
       {
@@ -122,8 +122,8 @@
         "line": "Healthcare stories with clarity and care.",
         "story": "Complex science explained with warmth: people first, molecules second.",
         "gradient": "#123a7a,#2f6fd6",
-        "youtube": "86QewrPGO3E",
-        "link": "",
+        "video": "https://youtu.be/86QewrPGO3E",
+        "shape": "wide",
         "image": "/assets/films/emcure.webp"
       },
       {
@@ -132,8 +132,8 @@
         "line": "A music video built for repeat plays.",
         "story": "Performance, choreography and look, designed to be watched again and again.",
         "gradient": "#232323,#c99a00",
-        "youtube": "ElJxdtZMtpQ",
-        "link": "",
+        "video": "https://youtu.be/ElJxdtZMtpQ",
+        "shape": "wide",
         "image": "/assets/films/hold-me-down.webp"
       },
       {
@@ -142,8 +142,8 @@
         "line": "A film with a lot of heart.",
         "story": "Stories of care, told with the respect they deserve.",
         "gradient": "#8c1426,#e2475a",
-        "youtube": "GgMIiwjEbcA",
-        "link": "",
+        "video": "https://youtu.be/GgMIiwjEbcA",
+        "shape": "wide",
         "image": "/assets/films/satya-sai.webp"
       },
       {
@@ -152,8 +152,8 @@
         "line": "The stars aligned. So did the shot.",
         "story": "A brand film with a cosmic scale and a human core.",
         "gradient": "#2b1f5c,#6a4cd6",
-        "youtube": "cJJqpwI5LPA",
-        "link": "",
+        "video": "https://youtu.be/cJJqpwI5LPA",
+        "shape": "wide",
         "image": "/assets/films/cosmoguru.webp"
       },
       {
@@ -162,8 +162,8 @@
         "line": "Paper making, made dramatic.",
         "story": "Machines, process and people, filmed like a world-class lab.",
         "gradient": "#2a2a2a,#8a8a8a",
-        "youtube": "Zro59TZ7AO8",
-        "link": "",
+        "video": "https://youtu.be/Zro59TZ7AO8",
+        "shape": "wide",
         "image": "/assets/films/jmc.webp"
       },
       {
@@ -172,8 +172,8 @@
         "line": "Solar manufacturing in its best light.",
         "story": "From cell to panel, a factory story that makes buyers trust the product.",
         "gradient": "#7a5200,#ffc800",
-        "youtube": "",
-        "link": "",
+        "video": "",
+        "shape": "wide",
         "image": ""
       },
       {
@@ -182,8 +182,8 @@
         "line": "Four letters. One strong film.",
         "story": "A compact brand film with a big presence.",
         "gradient": "#1b1b3a,#ff8a5c",
-        "youtube": "fe1PewIbg38",
-        "link": "",
+        "video": "https://youtu.be/fe1PewIbg38",
+        "shape": "wide",
         "image": "/assets/films/waff.webp"
       },
       {
@@ -192,8 +192,8 @@
         "line": "Worlds that don’t exist, made real with AI.",
         "story": "Our in-house AI unit builds scenes no location could offer.",
         "gradient": "#05121c,#1f8fb8",
-        "youtube": "",
-        "link": "",
+        "video": "",
+        "shape": "wide",
         "image": ""
       }
     ]
@@ -221,8 +221,8 @@
             "format": "Jewellery ad",
             "line": "Jewellery lit to sparkle on screen.",
             "gradient": "#4a3210,#c8963e",
-            "youtube": "MIVPLHvAMgk",
-            "link": "",
+            "video": "https://youtu.be/MIVPLHvAMgk",
+            "shape": "wide",
             "image": "/assets/films/aisshpra.webp"
           },
           {
@@ -230,8 +230,8 @@
             "format": "Brand ad",
             "line": "The stars aligned. So did the shot.",
             "gradient": "#2b1f5c,#6a4cd6",
-            "youtube": "cJJqpwI5LPA",
-            "link": "",
+            "video": "https://youtu.be/cJJqpwI5LPA",
+            "shape": "wide",
             "image": "/assets/films/cosmoguru.webp"
           },
           {
@@ -239,8 +239,8 @@
             "format": "Brand film",
             "line": "Four letters. One strong film.",
             "gradient": "#1b1b3a,#ff8a5c",
-            "youtube": "fe1PewIbg38",
-            "link": "",
+            "video": "https://youtu.be/fe1PewIbg38",
+            "shape": "wide",
             "image": "/assets/films/waff.webp"
           }
         ]
@@ -286,8 +286,8 @@
             "format": "Music video",
             "line": "A music video built for repeat plays.",
             "gradient": "#232323,#c99a00",
-            "youtube": "ElJxdtZMtpQ",
-            "link": "",
+            "video": "https://youtu.be/ElJxdtZMtpQ",
+            "shape": "wide",
             "image": "/assets/films/hold-me-down.webp"
           },
           {
@@ -295,8 +295,8 @@
             "format": "Devotional music video",
             "line": "Folk and devotional music, filmed with scale.",
             "gradient": "#4a1d06,#ff9f1c",
-            "youtube": "",
-            "link": "",
+            "video": "",
+            "shape": "wide",
             "image": ""
           }
         ]
@@ -318,8 +318,8 @@
             "format": "Stage show",
             "line": "Our own stage show, filmed and promoted end to end.",
             "gradient": "#3a0d4a,#ff8a3d",
-            "youtube": "",
-            "link": "",
+            "video": "",
+            "shape": "wide",
             "image": ""
           },
           {
@@ -327,8 +327,8 @@
             "format": "Event promo",
             "line": "Promo films for a techno-fusion garba night in Ahmedabad.",
             "gradient": "#12062b,#ff3d9a",
-            "youtube": "",
-            "link": "",
+            "video": "",
+            "shape": "wide",
             "image": ""
           }
         ]
@@ -349,8 +349,8 @@
             "format": "Corporate film",
             "line": "Agriculture, told cinematically.",
             "gradient": "#0f6b45,#1aa36b",
-            "youtube": "uD_TIbJluYM",
-            "link": "",
+            "video": "https://youtu.be/uD_TIbJluYM",
+            "shape": "wide",
             "image": "/assets/films/iffco.webp"
           },
           {
@@ -358,8 +358,8 @@
             "format": "Pharma film",
             "line": "Healthcare stories with clarity and care.",
             "gradient": "#123a7a,#2f6fd6",
-            "youtube": "86QewrPGO3E",
-            "link": "",
+            "video": "https://youtu.be/86QewrPGO3E",
+            "shape": "wide",
             "image": "/assets/films/emcure.webp"
           },
           {
@@ -367,8 +367,8 @@
             "format": "Healthcare film",
             "line": "A film with a lot of heart.",
             "gradient": "#8c1426,#e2475a",
-            "youtube": "GgMIiwjEbcA",
-            "link": "",
+            "video": "https://youtu.be/GgMIiwjEbcA",
+            "shape": "wide",
             "image": "/assets/films/satya-sai.webp"
           }
         ]
@@ -389,8 +389,8 @@
             "format": "Manufacturing film",
             "line": "Paper making, made dramatic.",
             "gradient": "#2a2a2a,#8a8a8a",
-            "youtube": "Zro59TZ7AO8",
-            "link": "",
+            "video": "https://youtu.be/Zro59TZ7AO8",
+            "shape": "wide",
             "image": "/assets/films/jmc.webp"
           },
           {
@@ -398,8 +398,8 @@
             "format": "Factory film",
             "line": "Solar manufacturing in its best light.",
             "gradient": "#7a5200,#ffc800",
-            "youtube": "",
-            "link": "",
+            "video": "",
+            "shape": "wide",
             "image": ""
           }
         ]
@@ -421,8 +421,8 @@
             "format": "Monthly content",
             "line": "Factory culture reels and solar explainers.",
             "gradient": "#7a5200,#ffc800",
-            "youtube": "",
-            "link": "",
+            "video": "",
+            "shape": "wide",
             "image": ""
           },
           {
@@ -430,8 +430,8 @@
             "format": "Instagram growth",
             "line": "Content strategy and reels for @dailymarket_update.",
             "gradient": "#0b2a4a,#2fb5d6",
-            "youtube": "",
-            "link": "",
+            "video": "",
+            "shape": "wide",
             "image": ""
           },
           {
@@ -439,8 +439,8 @@
             "format": "Reels & Meta ads",
             "line": "Reels and lead ads for home gardeners.",
             "gradient": "#1f4d12,#9bd13a",
-            "youtube": "",
-            "link": "",
+            "video": "",
+            "shape": "wide",
             "image": ""
           }
         ]

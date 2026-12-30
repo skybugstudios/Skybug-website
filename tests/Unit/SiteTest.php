@@ -264,4 +264,75 @@ final class SiteTest extends AppTestCase
         self::assertStringContainsString("script-src 'self'", $h['Content-Security-Policy']);
         self::assertStringContainsString("frame-ancestors 'self'", $h['Content-Security-Policy']);
     }
+
+    private function film(array $values): array
+    {
+        return $values + ['title' => 'My film', 'format' => 'Ad', 'line' => 'Line', 'video' => '', 'shape' => 'wide', 'image' => '', 'gradient' => '#111111,#222222'];
+    }
+
+    private function card(string $path, string $title): \DOMElement
+    {
+        $n = self::dom($this->get($path)->body)->query("//*[contains(@class,'wcard')][.//h3[text()='$title']]")->item(0);
+        self::assertInstanceOf(\DOMElement::class, $n);
+        return $n;
+    }
+
+    public function test_films_play_on_the_website_itself(): void
+    {
+        $drive = 'https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz_-0123/view';
+        $categories = self::defaults()['work']['categories'];
+        $categories[1]['films'] = [
+            $this->film(['title' => 'Tube', 'video' => 'https://youtu.be/uD_TIbJluYM', 'shape' => 'tall']),
+            $this->film(['title' => 'Drive', 'video' => $drive]),
+            $this->film(['title' => 'Clip', 'video' => '/uploads/a-1a2b3c4d.mp4']),
+            $this->film(['title' => 'Away', 'video' => 'https://vimeo.com/1']),
+        ];
+        $this->change('work', ['categories' => $categories]);
+        $a = fn (string $title): array => array_map(fn (string $k): string => $this->card('/work', $title)->getAttribute($k), ['href', 'data-play', 'data-kind', 'data-shape']);
+        self::assertSame(['https://youtu.be/uD_TIbJluYM', 'https://www.youtube-nocookie.com/embed/uD_TIbJluYM', 'youtube', 'tall'], $a('Tube'));
+        self::assertSame([$drive, 'https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz_-0123/preview', 'drive', 'wide'], $a('Drive'));
+        self::assertSame(['/uploads/a-1a2b3c4d.mp4', '/uploads/a-1a2b3c4d.mp4', 'file', 'wide'], $a('Clip'));
+        self::assertSame(['https://vimeo.com/1', '', '', ''], $a('Away'));
+        self::assertStringContainsString('drive.google.com/thumbnail?id=1AbCdEfGhIjKlMnOpQrStUvWxYz_-0123', self::dom($this->get('/work')->body)->evaluate("string(//a[.//h3[text()='Drive']]//img/@src)"));
+        $csp = $this->get('/work')->headers['Content-Security-Policy'];
+        self::assertStringContainsString("frame-src https://www.youtube-nocookie.com https://drive.google.com;", $csp);
+        self::assertStringContainsString('https://lh3.googleusercontent.com', $csp);
+    }
+
+    public function test_behind_the_scenes_takes_photos_clips_and_links(): void
+    {
+        $item = static fn (string $media, string $caption): array => ['media' => $media, 'caption' => $caption, 'size' => 'normal'];
+        $this->change('bts', ['items' => [$item('/uploads/p.jpg', 'Photo'), $item('/uploads/c-1a2b3c4d.mp4', 'Clip'), $item('https://youtu.be/uD_TIbJluYM', 'Tube')]]);
+        $x = self::dom($this->get('/work')->body);
+        self::assertSame(1.0, $x->evaluate("count(//figure//img[@src='/uploads/p.jpg'])"));
+        self::assertSame(1.0, $x->evaluate("count(//figure//video[@src='/uploads/c-1a2b3c4d.mp4'])"));
+        self::assertSame('https://www.youtube-nocookie.com/embed/uD_TIbJluYM', $x->evaluate("string(//figure[.//figcaption[text()='Tube']]//a/@data-play)"));
+    }
+
+    public function test_empty_categories_disappear_when_coming_soon_is_off(): void
+    {
+        self::assertStringContainsString('Film coming soon', $this->get('/work')->body);
+        $this->change('work', ['show_coming_soon' => false]);
+        $work = $this->get('/work')->body;
+        self::assertStringNotContainsString('coming soon', strtolower($work));
+        self::assertStringNotContainsString('id="testimonials"', $work);
+        self::assertStringNotContainsString('href="#testimonials"', $work);
+        self::assertStringContainsString('id="music-videos"', $work);
+        $home = $this->get('/')->body;
+        self::assertStringNotContainsString('/work#testimonials', $home);
+        self::assertStringNotContainsString('id="ai-showcase"', $this->get('/skybug-ai')->body);
+        self::assertStringNotContainsString('#ai-showcase', $this->get('/skybug-ai')->body);
+        self::assertStringNotContainsString('coming soon', strtolower($home));
+    }
+
+    public function test_the_showreel_takes_drive_and_uploaded_videos_too(): void
+    {
+        $reel = fn (): \DOMXPath => self::dom($this->get('/')->body);
+        self::assertSame('youtube', $reel()->evaluate("string(//*[@id='reelBox']/@data-reel-kind)"));
+        self::assertSame('https://www.youtube-nocookie.com/embed/Zp5-TKsk9n4', $reel()->evaluate("string(//*[@id='reelPlay']/@data-play)"));
+        $this->change('home', ['reel_video' => 'https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz_-0123/view']);
+        self::assertSame('https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz_-0123/preview', $reel()->evaluate("string(//*[@id='reelPlay']/@data-play)"));
+        $this->change('home', ['reel_video' => '']);
+        self::assertSame(0.0, $reel()->evaluate("count(//*[@id='reelPlay'])"));
+    }
 }

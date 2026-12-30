@@ -12,7 +12,7 @@ function container(port) {
   execFileSync('psql', [db, '-qc', 'DROP TABLE IF EXISTS skybug_docs, skybug_files, skybug_sessions'], { stdio: 'ignore' });
   const docker = (...args) => execFileSync('docker', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
   // --read-only: Vercel keeps nothing that is written, so writing anywhere but /tmp must never be needed.
-  const id = docker('run', '-d', '--rm', '--read-only', '--tmpfs', '/tmp', '--tmpfs', '/run', '--network', 'host', '-e', `DATABASE_URL=${db}`, '-e', `SKYBUG_SETUP_KEY=${key}`,
+  const id = docker('run', '-d', '--rm', '--read-only', '--tmpfs', '/tmp', '--tmpfs', '/run', '--network', 'host', '-e', `DATABASE_URL=${db}`, '-e', `SKYBUG_SETUP_KEY=${key}`, '-e', 'HTTPS_PROXY=http://127.0.0.1:9',
     process.env.SKYBUG_E2E_IMAGE, 'sh', '-c', `mkdir -p /run/apache2 /run/lock && sed 's/Listen 80/Listen ${port}/' /etc/apache2/ports.conf > /tmp/ports.conf && sed -e 's#^Include ports.conf#Include /tmp/ports.conf#' /etc/apache2/apache2.conf > /tmp/apache2.conf && sed 's/:80>/:${port}>/' /etc/apache2/sites-available/000-default.conf > /tmp/site.conf && sed -i 's#^IncludeOptional sites-enabled.*#Include /tmp/site.conf#' /tmp/apache2.conf && exec apache2-foreground -d /etc/apache2 -f /tmp/apache2.conf`);
   return { key: () => key, log: () => execFileSync('sh', ['-c', `docker logs ${id} 2>&1`], { encoding: 'utf8' }), stop: () => docker('kill', id) };
 }
@@ -20,7 +20,7 @@ function container(port) {
 /** Runs the website with PHP's own server against an empty storage folder. */
 function local(port) {
   const storage = fs.mkdtempSync(path.join(os.tmpdir(), 'skybug-e2e-'));
-  const php = spawn('php', ['-d', 'upload_max_filesize=2M', '-S', `127.0.0.1:${port}`, '-t', 'public_html', 'public_html/index.php'], { cwd: ROOT, env: { ...process.env, SKYBUG_STORAGE: storage, PHP_CLI_SERVER_WORKERS: '4' }, stdio: ['ignore', 'ignore', 'pipe'], detached: true });
+  const php = spawn('php', ['-d', 'upload_max_filesize=2M', '-S', `127.0.0.1:${port}`, '-t', 'public_html', 'public_html/index.php'], { cwd: ROOT, env: { ...process.env, SKYBUG_STORAGE: storage, HTTPS_PROXY: 'http://127.0.0.1:9', https_proxy: 'http://127.0.0.1:9', PHP_CLI_SERVER_WORKERS: '4' }, stdio: ['ignore', 'ignore', 'pipe'], detached: true });
   let log = '';
   php.stderr.on('data', d => { log += d; });
   return {
@@ -64,7 +64,7 @@ async function scrollThrough(page) {
 }
 /** Loads every image, on screen or not, and measures sideways overflow. */
 const layout = page => page.evaluate(async () => {
-  const images = [...document.images].filter(i => !i.src.includes('ytimg'));
+  const images = [...document.images].filter(i => i.src.startsWith(location.origin));
   const loaded = await Promise.all(images.map(i => { i.loading = 'eager'; return i.decode().then(() => null, () => i.src); }));
   return { overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth, broken: loaded.filter(Boolean) };
 });

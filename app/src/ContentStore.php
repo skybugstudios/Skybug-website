@@ -54,7 +54,7 @@ final class ContentStore
     private function over(array $saved): array
     {
         $content = JsonFile::read($this->defaultsFile);
-        foreach ($saved as $key => $section) {
+        foreach (Upgrade::content($saved) as $key => $section) {
             // Union, not a deep merge: a list the user emptied must stay empty.
             $content[$key] = $section + ($content[$key] ?? []);
         }

@@ -1,5 +1,7 @@
 <?php
 use Skybug\Film;
+use Skybug\Video;
+$reel = Video::parse($home['reel_video']);
 $ig = $site['instagram'];
 $spots = [[0, 4, 24, .5], [30, 30, 16, .9], [52, 0, 22, .35], [8, 60, 17, .75], [46, 62, 22, .6], [78, 22, 18, 1.1]];
 $films = $featured['items'];
@@ -18,10 +20,11 @@ $cases = array_slice($films, 0, 8);
 </header>
 
 <section class="reel-pin" id="reel" aria-label="Showreel">
-  <div class="reel-stick"><div class="reel" id="reelBox" data-youtube="<?= $e($home['reel_youtube']) ?>">
+  <div class="reel-stick"><div class="reel" id="reelBox"<?php if ($reel): ?> data-reel="<?= $e($reel->embed()) ?>" data-reel-kind="<?= $e($reel->kind) ?>"<?php endif ?>>
     <div id="shots" aria-hidden="true"><?php foreach ($cases as $i => $f): $still = Film::still($f) ?><div class="shot" style="--g:linear-gradient(135deg,<?= $e($f['gradient']) ?>);animation-delay:<?= $i * 4 ?>s"><?php if ($still !== ''): ?><img src="<?= $e($asset($still)) ?>" alt="" loading="lazy" decoding="async"><?php endif ?><span><b><?= $e($f['title']) ?></b><small><?= $e($f['format']) ?></small></span></div><?php endforeach ?></div>
     <canvas class="grain" id="grain" width="160" height="160" aria-hidden="true"></canvas>
     <div class="reel-title"><h2 id="reelTitle"><?= $e($home['reel_title']) ?></h2></div>
+    <?php if ($reel): ?><a class="reel-play" id="reelPlay"<?= Film::link(['title' => $home['reel_title'], 'video' => $reel->url]) ?>><i>▶</i> Play with sound</a><?php endif ?>
     <div class="bar" aria-hidden="true"><span><i></i>Now playing</span><span id="tc">00:00:00</span></div>
     <div class="track" aria-hidden="true"><b id="trk"></b></div>
   </div></div>
@@ -35,7 +38,7 @@ $cases = array_slice($films, 0, 8);
   </div>
   <div class="flset" id="flset">
     <?php foreach (array_slice($films, 0, count($spots)) as $i => $f): [$l, $t, $w, $s] = $spots[$i]; $href = Film::href($f, $ig); $still = Film::still($f); $tag = $href !== '' ? 'a' : 'div' ?>
-    <<?= $tag ?> class="fl"<?php if ($href !== ''): ?> href="<?= $e($href) ?>" target="_blank" rel="noopener"<?php endif ?> data-s="<?= $s ?>" style="--g:linear-gradient(135deg,<?= $e($f['gradient']) ?>);left:<?= $l ?>%;top:<?= $t ?>%;width:<?= $w ?>%;aspect-ratio:<?= $i % 2 ? '4/5' : '16/10' ?>"><?php if ($still !== ''): ?><img src="<?= $e($asset($still)) ?>" alt="" loading="lazy" decoding="async"><?php endif ?><b><?= $e($f['title']) ?></b></<?= $tag ?>>
+    <<?= $tag ?> class="fl"<?php if ($href !== ''): ?><?= Film::link($f, $ig) ?><?php endif ?> data-s="<?= $s ?>" style="--g:linear-gradient(135deg,<?= $e($f['gradient']) ?>);left:<?= $l ?>%;top:<?= $t ?>%;width:<?= $w ?>%;aspect-ratio:<?= $i % 2 ? '4/5' : '16/10' ?>"><?php if ($still !== ''): ?><img src="<?= $e($asset($still)) ?>" alt="" loading="lazy" decoding="async"><?php endif ?><b><?= $e($f['title']) ?></b></<?= $tag ?>>
     <?php endforeach ?>
   </div>
   <div class="statement">
@@ -59,7 +62,7 @@ $cases = array_slice($films, 0, 8);
   <div class="cases" style="margin-top:48px">
     <div class="ctrack" id="ctrack" tabindex="0" role="region" aria-label="Case studies">
       <?php foreach ($cases as $f): $href = Film::href($f, $ig); $still = Film::still($f); $tag = $href !== '' ? 'a' : 'div' ?>
-      <article class="case"><div class="in"><h3><?= $e($f['title']) ?> — <?= $e($f['line']) ?></h3><div class="cols"><p><?= $e($f['story']) ?></p><p><?= $e($f['format']) ?> by <?= $e($site['name']) ?>, from idea to final grade.</p></div><<?= $tag ?> class="img"<?php if ($href !== ''): ?> href="<?= $e($href) ?>" target="_blank" rel="noopener"<?php endif ?> style="--g:linear-gradient(120deg,<?= $e($f['gradient']) ?>)"><?php if ($still !== ''): ?><img src="<?= $e($asset($still)) ?>" alt="" loading="lazy" decoding="async"><?php endif; if ($href !== ''): ?><span><?= Film::hasVideo($f) ? 'Watch the film' : 'See us on Instagram' ?> <i>▶</i></span><?php endif ?></<?= $tag ?>></div></article>
+      <article class="case"><div class="in"><h3><?= $e($f['title']) ?> — <?= $e($f['line']) ?></h3><div class="cols"><p><?= $e($f['story']) ?></p><p><?= $e($f['format']) ?> by <?= $e($site['name']) ?>, from idea to final grade.</p></div><<?= $tag ?> class="img"<?php if ($href !== ''): ?><?= Film::link($f, $ig) ?><?php endif ?> style="--g:linear-gradient(120deg,<?= $e($f['gradient']) ?>)"><?php if ($still !== ''): ?><img src="<?= $e($asset($still)) ?>" alt="" loading="lazy" decoding="async"><?php endif; if ($href !== ''): ?><span><?= Film::hasVideo($f) ? 'Watch the film' : 'See us on Instagram' ?> <i>▶</i></span><?php endif ?></<?= $tag ?>></div></article>
       <?php endforeach ?>
     </div>
     <div class="cnav"><button class="arr" id="cprev" type="button" aria-label="Previous project">←</button><div class="dots" id="cdots"><?php foreach ($cases as $i => $f): ?><button type="button" aria-label="Show <?= $e($f['title']) ?>" aria-current="<?= $i === 0 ? 'true' : 'false' ?>"></button><?php endforeach ?></div><button class="arr" id="cnext" type="button" aria-label="Next project">→</button></div>

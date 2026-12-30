@@ -43,14 +43,17 @@ final class Site
     private function page(string $key, array $content, Seo $seo, int $status = 200): Response
     {
         $ga = $content['seo']['ga_id'];
+        if (!$content['work']['show_coming_soon']) {
+            $content['work']['categories'] = array_values(array_filter($content['work']['categories'], static fn (array $c): bool => $c['films'] !== []));
+        }
         $html = $this->view->render('site/layout', $content + ['page' => $key, 'meta' => $seo->page($key), 'data' => $seo->structuredData($key)]);
         $tag = $ga !== '' ? ' https://*.googletagmanager.com' : '';
         $hit = $ga !== '' ? " https://*.google-analytics.com https://*.analytics.google.com$tag" : '';
         return new Response($html, $status, [
             'Cache-Control' => 'no-cache',
             'X-Frame-Options' => 'SAMEORIGIN',
-            'Content-Security-Policy' => "default-src 'self'; script-src 'self'$tag; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://i.ytimg.com$hit; "
-                . "connect-src 'self'$hit; frame-src https://www.youtube-nocookie.com; base-uri 'self'; form-action 'self'; object-src 'none'; frame-ancestors 'self'",
+            'Content-Security-Policy' => "default-src 'self'; script-src 'self'$tag; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://i.ytimg.com https://drive.google.com https://lh3.googleusercontent.com$hit; "
+                . "connect-src 'self'$hit; frame-src https://www.youtube-nocookie.com https://drive.google.com; base-uri 'self'; form-action 'self'; object-src 'none'; frame-ancestors 'self'",
         ]);
     }
 }
