@@ -16,7 +16,7 @@ DirectoryIndex index.php
 
 <IfModule mod_headers.c>
   <FilesMatch "\.(css|js|woff2|svg|png|jpe?g|webp|gif|mp4|webm)$">
-    Header set Cache-Control "public, max-age=604800"
+    Header set Cache-Control "public, max-age=604800, s-maxage=604800"
     Header set X-Content-Type-Options "nosniff"
   </FilesMatch>
 </IfModule>

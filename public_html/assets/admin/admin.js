@@ -46,7 +46,30 @@ async function send(url, options) {
   return { ok: r.ok, status: r.status, data };
 }
 const form = fields => { const f = new FormData(); for (const [k, v] of Object.entries(fields)) f.append(k, v); return f; };
-async function upload(file) {
+const uploadLimit = Number(document.body.dataset.uploadLimit) || Infinity;
+/** Makes a photo small enough to send. Gives back null if that can't be done, as with videos. */
+async function fit(file) {
+  if (file.size <= uploadLimit) return file;
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) return null;
+  const photo = await createImageBitmap(file).catch(() => null);
+  if (!photo) return null;
+  const type = file.type === 'image/jpeg' ? 'image/jpeg' : 'image/webp';
+  for (const side of [2560, 1920, 1280]) {
+    const scale = Math.min(1, side / Math.max(photo.width, photo.height));
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(photo.width * scale)); c.height = Math.max(1, Math.round(photo.height * scale));
+    c.getContext('2d').drawImage(photo, 0, 0, c.width, c.height);
+    const blob = await new Promise(done => c.toBlob(done, type, .86));
+    if (blob && blob.size <= uploadLimit) return new File([blob], file.name, { type: blob.type });
+  }
+  return null;
+}
+async function upload(original) {
+  const file = await fit(original);
+  if (!file) {
+    toast(`${original.name}: This file is too big. The limit is ${Math.floor(uploadLimit / 1048576)} MB.${original.type.startsWith('video/') ? ' Put longer videos on YouTube and paste the link.' : ''}`, { bad: true });
+    return null;
+  }
   const r = await send('/admin/media/upload', { body: form({ file }) });
   if (!r.ok) toast(`${file.name}: ${r.data.error}`, { bad: true });
   return r.ok ? r.data.file : null;

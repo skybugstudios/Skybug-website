@@ -1,0 +1,7 @@
+*
+!app
+!config
+!content
+!public_html
+public_html/uploads/*
+!public_html/uploads/.htaccess

@@ -7,14 +7,14 @@ namespace Skybug;
 /** The public website. */
 final class Site
 {
-    public function __construct(private ContentStore $store, private View $view)
+    public function __construct(private ContentStore $store, private View $view, private string $copyFile = '')
     {
     }
 
     public function handle(Request $request): Response
     {
         $path = '/' . trim($request->path, '/\\');
-        $content = $this->store->all();
+        $content = $this->store->forVisitors($this->copyFile);
         $seo = new Seo($content);
         if (!in_array($request->method, ['GET', 'HEAD'], true)) {
             return new Response('Method not allowed', 405, ['Allow' => 'GET, HEAD', 'Content-Type' => 'text/plain; charset=utf-8']);

@@ -9,11 +9,11 @@ use Skybug\Request;
 use Skybug\Response;
 use Skybug\Tests\AppTestCase;
 
-final class AdminTest extends AppTestCase
+class AdminTest extends AppTestCase
 {
-    private const PASSWORD = 'correct horse battery';
+    protected const PASSWORD = 'correct horse battery';
 
-    private function post(string $path, array $post = [], array $files = [], ?array &$session = null, string $ip = '10.0.0.1'): Response
+    protected function post(string $path, array $post = [], array $files = [], ?array &$session = null, string $ip = '10.0.0.1'): Response
     {
         if ($session === null) {
             $session = &$this->session;
@@ -21,20 +21,30 @@ final class AdminTest extends AppTestCase
         return $this->app->handle(new Request('POST', $path, [], $post + ['csrf' => $session['csrf'] ?? ''], $files, [], '', $ip), $session);
     }
 
-    private function sendJson(string $path, array $data, ?string $token = null): Response
+    protected function sendJson(string $path, array $data, ?string $token = null): Response
     {
         return $this->app->handle(new Request('POST', $path, [], [], [], ['x-csrf-token' => $token ?? $this->session['csrf'], 'content-type' => 'application/json'], json_encode($data)), $this->session);
     }
 
-    private function setUpOwner(): void
+    protected function setupKey(): string
+    {
+        return trim((string) file_get_contents($this->dir . '/storage/setup-key.txt'));
+    }
+
+    protected function people(): array
+    {
+        return $this->platform()->storage->read('users');
+    }
+
+    protected function setUpOwner(): void
     {
         $this->get('/admin/setup');
-        $key = trim((string) file_get_contents($this->dir . '/storage/setup-key.txt'));
+        $key = $this->setupKey();
         $r = $this->post('/admin/setup', ['key' => $key, 'name' => 'Het', 'email' => 'Het@Example.com', 'password' => self::PASSWORD]);
         self::assertSame([303, '/admin'], [$r->status, $r->headers['Location']]);
     }
 
-    private function save(string $section, array $change, ?string $revision = null): Response
+    protected function save(string $section, array $change, ?string $revision = null): Response
     {
         return $this->sendJson("/admin/save/$section", ['revision' => $revision ?? $this->store()->revision($section), 'data' => $change + $this->store()->all()[$section]]);
     }
@@ -52,12 +62,12 @@ final class AdminTest extends AppTestCase
     public function test_setup_needs_the_key_from_the_server(): void
     {
         $html = $this->get('/admin/setup')->body;
-        $key = trim((string) file_get_contents($this->dir . '/storage/setup-key.txt'));
+        $key = $this->setupKey();
         self::assertGreaterThanOrEqual(20, strlen($key));
         self::assertStringNotContainsString($key, $html);
         $r = $this->post('/admin/setup', ['key' => 'wrong', 'name' => 'X', 'email' => 'x@example.com', 'password' => self::PASSWORD]);
         self::assertSame(422, $r->status);
-        self::assertFileDoesNotExist($this->dir . '/storage/users.json');
+        self::assertSame([], $this->people());
     }
 
     public function test_setup_closes_after_the_first_account(): void
@@ -69,7 +79,7 @@ final class AdminTest extends AppTestCase
         $this->app->handle(new Request('GET', '/admin/login'), $other);
         $r = $this->post('/admin/setup', ['key' => '', 'name' => 'X', 'email' => 'x@example.com', 'password' => self::PASSWORD], [], $other);
         self::assertSame(303, $r->status);
-        self::assertCount(1, json_decode((string) file_get_contents($this->dir . '/storage/users.json'), true));
+        self::assertCount(1, $this->people());
     }
 
     /* ---- signing in ---- */
@@ -222,14 +232,14 @@ final class AdminTest extends AppTestCase
 
     /* ---- media ---- */
 
-    private function file(string $bytes, string $name, int $error = UPLOAD_ERR_OK): array
+    protected function file(string $bytes, string $name, int $error = UPLOAD_ERR_OK): array
     {
         $tmp = $this->dir . '/tmp-' . bin2hex(random_bytes(4));
         file_put_contents($tmp, $bytes);
         return ['file' => ['name' => $name, 'tmp_name' => $tmp, 'error' => $error, 'size' => strlen($bytes)]];
     }
 
-    private static function png(): string
+    protected static function png(): string
     {
         return (string) base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==');
     }
@@ -241,10 +251,11 @@ final class AdminTest extends AppTestCase
         self::assertSame(200, $r->status, $r->body);
         $url = json_decode($r->body, true)['file']['url'];
         self::assertMatchesRegularExpression('~^/uploads/shoot-day-1-php-[0-9a-f]{8}\.png$~', $url);
-        self::assertFileExists($this->dir . '/public' . $url);
+        $file = $this->get($url);
+        self::assertSame([200, 'image/png', self::png()], [$file->status, $file->headers['Content-Type'], $file->body]);
         self::assertStringContainsString($url, json_decode($this->get('/admin/media/list')->body, true)['files'][0]['url']);
         self::assertSame(200, $this->post('/admin/media/delete', ['url' => $url])->status);
-        self::assertFileDoesNotExist($this->dir . '/public' . $url);
+        self::assertSame(404, $this->get($url)->status);
     }
 
     public static function badUploads(): array
@@ -263,7 +274,7 @@ final class AdminTest extends AppTestCase
     {
         $this->setUpOwner();
         self::assertSame(422, $this->post('/admin/media/upload', [], $this->file($bytes, $name))->status);
-        self::assertSame([], glob($this->dir . '/public/uploads/*'));
+        self::assertSame([], $this->platform()->files->all());
     }
 
     public function test_the_file_ending_comes_from_the_contents(): void
@@ -317,8 +328,8 @@ final class AdminTest extends AppTestCase
         $rucha = [];
         $this->app->handle(new Request('GET', '/admin/login'), $rucha);
         self::assertSame(303, $this->post('/admin/login', $new, [], $rucha)->status);
-        $users = json_decode((string) file_get_contents($this->dir . '/storage/users.json'), true);
-        self::assertStringNotContainsString('a long password', (string) file_get_contents($this->dir . '/storage/users.json'));
+        $users = $this->people();
+        self::assertStringNotContainsString('a long password', json_encode($this->people()));
         self::assertSame(422, $this->post('/admin/account/remove', ['id' => $users[0]['id']])->status, 'you cannot remove yourself');
         self::assertSame(303, $this->post('/admin/account/remove', ['id' => $users[1]['id']])->status);
         self::assertSame('/admin/login', $this->app->handle(new Request('GET', '/admin'), $rucha)->headers['Location']);
@@ -351,5 +362,40 @@ final class AdminTest extends AppTestCase
         }
         sort($failed);
         self::assertSame(['services-description-unique', 'site-indexing', 'skybug-ai-description-unique', 'work-title-length'], $failed);
+    }
+
+    public function test_an_uploaded_sharing_image_passes_the_seo_check(): void
+    {
+        $this->setUpOwner();
+        $url = json_decode($this->post('/admin/media/upload', [], $this->file(self::png(), 'share.png'))->body, true)['file']['url'];
+        $ok = fn (): string => self::dom($this->get('/admin/seo')->body)->evaluate('string(//*[@data-check="site-sharing-image"]/@data-ok)');
+        $this->change('seo', ['og_image' => $url]);
+        self::assertSame('1', $ok());
+        $this->change('seo', ['og_image' => '/uploads/gone.png']);
+        self::assertSame('0', $ok());
+    }
+
+    /* ---- sending uploaded files ---- */
+
+    public function test_uploaded_files_can_be_sent_in_parts_for_video_players(): void
+    {
+        $this->setUpOwner();
+        $bytes = self::png();
+        $url = json_decode($this->post('/admin/media/upload', [], $this->file($bytes, 'a.png'))->body, true)['file']['url'];
+        $ask = fn (array $headers, string $method = 'GET'): Response => $this->app->handle(new Request($method, $url, headers: $headers), $this->session);
+        $size = strlen($bytes);
+        $r = $ask(['range' => 'bytes=1-3']);
+        self::assertSame([206, substr($bytes, 1, 3), "bytes 1-3/$size"], [$r->status, $r->body, $r->headers['Content-Range']]);
+        self::assertSame(substr($bytes, 10), $ask(['range' => 'bytes=10-'])->body);
+        self::assertSame(substr($bytes, -4), $ask(['range' => 'bytes=-4'])->body);
+        self::assertSame(200, $ask(['range' => 'bytes=0-1,4-5'])->status, 'several parts at once is optional, so send it all');
+        $r = $ask(['range' => "bytes=$size-"]);
+        self::assertSame([416, "bytes */$size"], [$r->status, $r->headers['Content-Range']]);
+        $whole = $ask([]);
+        self::assertSame((string) $size, $whole->headers['Content-Length']);
+        self::assertStringContainsString('max-age', $whole->headers['Cache-Control']);
+        self::assertSame(304, $ask(['if-none-match' => $whole->headers['ETag']])->status);
+        self::assertSame(405, $ask([], 'DELETE')->status);
+        self::assertSame(404, $this->get('/uploads/.htaccess')->status);
     }
 }

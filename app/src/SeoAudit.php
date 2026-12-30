@@ -8,7 +8,7 @@ namespace Skybug;
 final class SeoAudit
 {
     /** @return list<array{id:string,page:string,ok:bool,label:string,fix:string}> */
-    public static function run(array $content, string $publicDir): array
+    public static function run(array $content, MediaLibrary $media): array
     {
         $seo = $content['seo'];
         $pages = array_column($seo['pages'], null, 'page');
@@ -31,7 +31,7 @@ final class SeoAudit
         $image = $seo['og_image'];
         $add('site', 'indexing', $seo['allow_indexing'], 'The website is open to search engines', 'Turn on “Let search engines list the website” when you are ready to go live.');
         $add('site', 'https', str_starts_with($seo['base_url'], 'https://'), 'The website address uses https', 'Use an address that starts with https://.');
-        $add('site', 'sharing-image', is_file($publicDir . $image) && preg_match('/\.(jpe?g|png)$/i', $image) === 1, 'Links show a picture when shared', 'Choose a JPG or PNG, 1200 × 630.');
+        $add('site', 'sharing-image', $media->has($image) && preg_match('/\.(jpe?g|png)$/i', $image) === 1, 'Links show a picture when shared', 'Choose a JPG or PNG, 1200 × 630.');
         $add('site', 'address', $content['site']['street'] !== '' && $content['site']['phone'] !== '', 'Address and phone are filled in', 'Google uses these for local results.');
         return $checks;
     }

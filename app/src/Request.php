@@ -18,24 +18,34 @@ final class Request
     ) {
     }
 
-    public static function fromGlobals(): self
+    public static function fromGlobals(bool $hosted): self
+    {
+        return self::fromServer($_SERVER, $hosted, $_GET, $_POST, $_FILES, (string) file_get_contents('php://input'));
+    }
+
+    /** @param bool $hosted true on Vercel, which overwrites X-Forwarded-For so visitors can't fake it */
+    public static function fromServer(array $server, bool $hosted, array $query = [], array $post = [], array $files = [], string $body = ''): self
     {
         $headers = [];
-        foreach ($_SERVER as $k => $v) {
+        foreach ($server as $k => $v) {
             if (str_starts_with($k, 'HTTP_')) {
                 $headers[strtolower(str_replace('_', '-', substr($k, 5)))] = (string) $v;
             }
         }
-        $path = explode('?', $_SERVER['REQUEST_URI'] ?? '/', 2)[0];
+        $path = explode('?', $server['REQUEST_URI'] ?? '/', 2)[0];
+        $ip = $server['REMOTE_ADDR'] ?? '';
+        if ($hosted) {
+            $ip = filter_var(trim(explode(',', $headers['x-forwarded-for'] ?? '')[0]), FILTER_VALIDATE_IP) ?: $ip;
+        }
         return new self(
-            strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET'),
+            strtoupper($server['REQUEST_METHOD'] ?? 'GET'),
             rawurldecode($path),
-            $_GET,
-            $_POST,
-            $_FILES,
+            $query,
+            $post,
+            $files,
             $headers,
-            (string) file_get_contents('php://input'),
-            $_SERVER['REMOTE_ADDR'] ?? '',
+            $body,
+            $ip,
         );
     }
 

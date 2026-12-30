@@ -11,17 +11,19 @@ final class MediaLibrary
     private const TYPES = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp', 'image/gif' => 'gif', 'video/mp4' => 'mp4', 'video/webm' => 'webm'];
     private const NAME = '~^/uploads/[a-z0-9][a-z0-9-]*\.(?:jpg|png|webp|gif|mp4|webm)$~';
 
-    public function __construct(private string $publicDir)
+    public function __construct(private string $publicDir, private Files $files)
     {
     }
 
     /** @return list<array{url:string,name:string,kind:string,size:int,uploaded:bool}> newest uploads first */
     public function files(): array
     {
-        $uploads = array_filter(glob($this->publicDir . '/uploads/*') ?: [], fn (string $f): bool => preg_match(self::NAME, '/uploads/' . basename($f)) === 1);
-        usort($uploads, static fn (string $a, string $b): int => filemtime($b) <=> filemtime($a) ?: strcmp($a, $b));
+        $uploads = array_filter($this->files->all(), static fn (array $f): bool => preg_match(self::NAME, '/uploads/' . $f['name']) === 1);
         $shipped = glob($this->publicDir . '/assets/{films,team,logos,img}/*.{jpg,png,webp,svg}', GLOB_BRACE) ?: [];
-        return array_map($this->describe(...), [...$uploads, ...$shipped]);
+        return [
+            ...array_map(static fn (array $f): array => self::describe('/uploads/' . $f['name'], $f['size']), array_values($uploads)),
+            ...array_map(fn (string $f): array => self::describe(substr($f, strlen($this->publicDir)), (int) filesize($f)), $shipped),
+        ];
     }
 
     /** @throws \InvalidArgumentException with a message for the person uploading */
@@ -42,26 +44,67 @@ final class MediaLibrary
         }
         $base = pathinfo(is_string($file['name'] ?? null) ? $file['name'] : '', PATHINFO_FILENAME);
         $base = trim(substr((string) preg_replace('/[^a-z0-9]+/', '-', strtolower($base)), 0, 60), '-') ?: 'file';
-        $target = $this->publicDir . "/uploads/$base-" . bin2hex(random_bytes(4)) . ".$ext";
-        if (!rename($tmp, $target)) {
-            throw new \RuntimeException('Could not store the uploaded file.');
-        }
-        chmod($target, 0644);
-        return $this->describe($target);
+        $name = "$base-" . bin2hex(random_bytes(4)) . ".$ext";
+        $size = (int) filesize($tmp);
+        $this->files->put($name, $tmp);
+        return self::describe("/uploads/$name", $size);
     }
 
     public function delete(string $url): void
     {
-        $file = $this->publicDir . $url;
-        if (!preg_match(self::NAME, $url) || !is_file($file)) {
+        if (!preg_match(self::NAME, $url) || !$this->files->delete(basename($url))) {
             throw new \InvalidArgumentException('Only files you uploaded can be deleted.');
         }
-        unlink($file);
+    }
+
+    public function has(string $url): bool
+    {
+        return preg_match(self::NAME, $url) === 1
+            ? in_array(basename($url), array_column($this->files->all(), 'name'), true)
+            : str_starts_with($url, '/assets/') && is_file($this->publicDir . $url);
+    }
+
+    /** Sends an uploaded file, whole or the part a video player asks for. Null if there is no such file. */
+    public function serve(Request $request): ?Response
+    {
+        if (!in_array($request->method, ['GET', 'HEAD'], true) || !preg_match(self::NAME, $request->path)) {
+            return null;
+        }
+        $name = basename($request->path);
+        $bytes = $this->files->get($name);
+        if ($bytes === null) {
+            return null;
+        }
+        // A name is never used twice, so it can stand for the contents.
+        $headers = ['Cache-Control' => 'public, max-age=604800, s-maxage=86400', 'ETag' => '"' . $name . '"', 'Accept-Ranges' => 'bytes'];
+        if (($request->headers['if-none-match'] ?? '') === $headers['ETag']) {
+            return new Response('', 304, $headers);
+        }
+        $size = strlen($bytes);
+        $status = 200;
+        if (preg_match('/^bytes=(\d*)-(\d*)$/', $request->headers['range'] ?? '', $m) && $m[1] . $m[2] !== '') {
+            $from = $m[1] === '' ? max(0, $size - (int) $m[2]) : (int) $m[1];
+            $to = $m[1] === '' || $m[2] === '' ? $size - 1 : min((int) $m[2], $size - 1);
+            if ($from > $to) {
+                return new Response('', 416, ['Content-Range' => "bytes */$size"]);
+            }
+            $bytes = substr($bytes, $from, $to - $from + 1);
+            $headers['Content-Range'] = "bytes $from-$to/$size";
+            $status = 206;
+        }
+        $type = (string) array_search(pathinfo($name, PATHINFO_EXTENSION), self::TYPES, true);
+        return new Response($bytes, $status, $headers + ['Content-Type' => $type, 'Content-Length' => (string) strlen($bytes)]);
+    }
+
+    /** The biggest upload this server takes, or 0 for no limit. */
+    public static function limitBytes(): int
+    {
+        return min(array_filter([self::bytes('upload_max_filesize'), self::bytes('post_max_size')]) ?: [0]);
     }
 
     public static function limit(): string
     {
-        $bytes = min(array_filter([self::bytes('upload_max_filesize'), self::bytes('post_max_size')]) ?: [0]);
+        $bytes = self::limitBytes();
         return $bytes ? round($bytes / 1048576) . ' MB' : 'not set';
     }
 
@@ -71,14 +114,13 @@ final class MediaLibrary
         return (int) $v * (['K' => 1024, 'M' => 1048576, 'G' => 1073741824][strtoupper(substr($v, -1))] ?? 1);
     }
 
-    private function describe(string $file): array
+    private static function describe(string $url, int $size): array
     {
-        $url = substr($file, strlen($this->publicDir));
         return [
             'url' => $url,
-            'name' => basename($file),
-            'kind' => preg_match('/\.(mp4|webm)$/', $file) ? 'video' : 'image',
-            'size' => (int) filesize($file),
+            'name' => basename($url),
+            'kind' => preg_match('/\.(mp4|webm)$/', $url) ? 'video' : 'image',
+            'size' => $size,
             'uploaded' => str_starts_with($url, '/uploads/'),
         ];
     }

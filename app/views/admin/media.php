@@ -1,4 +1,4 @@
-<section class="drop" id="drop"><div><h2>Upload photos and clips</h2><p>JPG, PNG, WebP, GIF, MP4 or WebM, up to <?= $e($limit) ?> each. Drop files here or choose them.</p></div><label class="btn main"><?= $part('admin/icon', ['name' => 'upload']) ?><span>Choose files</span><input type="file" id="files" multiple accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm"></label></section>
+<section class="drop" id="drop"><div><h2>Upload photos and clips</h2><p>JPG, PNG, WebP, GIF, MP4 or WebM, up to <?= $e($limit) ?> each. Bigger photos are shrunk to fit. Drop files here or choose them.</p></div><label class="btn main"><?= $part('admin/icon', ['name' => 'upload']) ?><span>Choose files</span><input type="file" id="files" multiple accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm"></label></section>
 <ul class="media" id="media">
 <?php foreach ($files as $f): ?>
   <li class="card" data-url="<?= $e($f['url']) ?>"><div class="thumb"><?php if ($f['kind'] === 'video'): ?><video src="<?= $e($f['url']) ?>" preload="metadata" muted></video><?php else: ?><img src="<?= $e($f['url']) ?>" alt="" loading="lazy"><?php endif ?></div>
