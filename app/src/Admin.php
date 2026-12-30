@@ -8,11 +8,13 @@ namespace Skybug;
 final class Admin
 {
     private array $schema;
+    private Panel $panel;
     private Auth $auth;
 
     public function __construct(private ContentStore $store, private View $view, private MediaLibrary $media, string $root, private Platform $platform)
     {
         $this->schema = require $root . '/config/schema.php';
+        $this->panel = new Panel($this->schema, require $root . '/config/panel.php');
         $this->auth = new Auth($platform);
     }
 
@@ -23,7 +25,8 @@ final class Admin
             'Cache-Control' => 'no-store',
             'X-Robots-Tag' => 'noindex, nofollow',
             'X-Frame-Options' => 'DENY',
-            'Content-Security-Policy' => "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.ytimg.com; "
+            'Content-Security-Policy' => "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.ytimg.com https://drive.google.com https://lh3.googleusercontent.com; "
+                . "frame-src https://www.youtube-nocookie.com https://drive.google.com; "
                 . "base-uri 'none'; form-action 'self'; object-src 'none'; frame-ancestors 'none'",
         ] + $r->headers;
         return $r;
@@ -66,7 +69,8 @@ final class Admin
         return match ($isPost ? "POST $area/$rest" : "GET $area/$rest") {
             'GET /' => $this->overview($user, $session),
             'GET seo/' => $this->page('seo', 'SEO check', $user, $session, ['checks' => SeoAudit::run($this->store->all(), $this->media), 'pages' => $this->schema['seo']['fields']['pages']['fields']['page']['options']]),
-            'GET media/' => $this->page('media', 'Media library', $user, $session, ['files' => $this->withUse(), 'limit' => MediaLibrary::limit()]),
+            'GET media/' => $this->page('media', 'All files', $user, $session, ['files' => $this->withUse(), 'limit' => MediaLibrary::limit()]),
+            'GET video/' => $this->video($request->query['link'] ?? ''),
             'GET media/list' => Response::json(['files' => $this->media->files()]),
             'POST media/upload' => $this->upload($request),
             'POST media/delete' => $this->deleteMedia($request),
@@ -78,7 +82,7 @@ final class Admin
             'POST account/remove' => $this->removePerson($request, $user, $session),
             'POST logout/' => $this->logout($session),
             default => match (true) {
-                $area === 'edit' && !$isPost && isset($this->schema[$rest]) => $this->edit($rest, $user, $session),
+                $area === 'edit' && !$isPost && isset($this->panel->screens()[$rest]) => $this->edit($rest, $user, $session),
                 $area === 'save' && $isPost && isset($this->schema[$rest]) => $this->save($rest, $request, $user),
                 default => $this->page('missing', 'Page not found', $user, $session, [], 404),
             },
@@ -92,7 +96,7 @@ final class Admin
         $notice = $session['notice'] ?? '';
         unset($session['notice']);
         return new Response($this->view->render('admin/layout', $vars + [
-            'template' => $template, 'title' => $title, 'user' => $user, 'csrf' => $this->auth->token($session), 'schema' => $this->schema,
+            'template' => $template, 'title' => $title, 'user' => $user, 'csrf' => $this->auth->token($session), 'schema' => $this->schema, 'panel' => $this->panel,
             'notice' => $notice, 'current' => $template, 'uploadLimit' => MediaLibrary::limitBytes(), 'siteName' => $this->store->all()['site']['name'],
         ]), $status);
     }
@@ -100,41 +104,50 @@ final class Admin
     private function overview(array $user, array &$session): Response
     {
         $c = $this->store->all();
-        $rows = array_map(static fn (array $cat): array => ['name' => $cat['name'], 'films' => $cat['films']], $c['work']['categories']);
-        $rows[] = ['name' => 'Skybug.ai showcase', 'films' => $c['ai']['showcase']];
-        $films = array_merge(...array_column($rows, 'films'));
+        $films = [...array_merge(...array_column($c['work']['categories'], 'films')), ...$c['ai']['showcase']];
         $seo = SeoAudit::run($c, $this->media);
-        $noVideo = array_values(array_unique(array_column(array_filter($films, static fn (array $f): bool => !Film::hasVideo($f)), 'title')));
-        $noLogo = array_column(array_filter($c['clients']['items'], static fn (array $x): bool => $x['logo'] === ''), 'name');
-        $empty = array_column(array_filter($rows, static fn (array $r): bool => !$r['films']), 'name');
-        $todo = [];
-        $say = static fn (array $names): string => implode(', ', array_slice($names, 0, 4)) . (count($names) > 4 ? ' and ' . (count($names) - 4) . ' more' : '');
-        if ($noVideo) {
-            $todo[] = ['title' => 'Add videos to ' . count($noVideo) . (count($noVideo) === 1 ? ' film' : ' films'), 'text' => $say($noVideo), 'to' => '/admin/edit/work'];
-        }
-        if ($empty) {
-            $todo[] = ['title' => 'Fill ' . count($empty) . ' empty ' . (count($empty) === 1 ? 'category' : 'categories'), 'text' => $say($empty), 'to' => '/admin/edit/work'];
-        }
-        if (!$c['bts']['items']) {
-            $todo[] = ['title' => 'Add behind-the-scenes photos', 'text' => 'The section is hidden until you do.', 'to' => '/admin/edit/bts'];
-        }
-        if ($noLogo) {
-            $todo[] = ['title' => 'Add ' . count($noLogo) . ' client ' . (count($noLogo) === 1 ? 'logo' : 'logos'), 'text' => $say($noLogo), 'to' => '/admin/edit/clients'];
-        }
         return $this->page('overview', 'Dashboard', $user, $session, [
             'stats' => ['films' => count($films), 'videos' => count(array_filter($films, Film::hasVideo(...))), 'clients' => count($c['clients']['items']), 'seo' => SeoAudit::score($seo)],
             'issues' => count(array_filter($seo, static fn (array $x): bool => !$x['ok'])),
-            'rows' => array_map(static fn (array $r): array => ['name' => $r['name'], 'count' => count($r['films'])], $rows),
-            'todo' => $todo, 'recent' => array_slice($this->store->backups(), 0, 6), 'members' => $c['team']['members'],
+            'places' => Panel::places($c), 'recent' => array_slice($this->store->backups(), 0, 5),
         ]);
     }
 
     private function edit(string $key, array $user, array &$session): Response
     {
-        return $this->page('edit', $this->schema[$key]['title'], $user, $session, ['current' => $key, 'section' => $this->schema[$key], 'editor' => [
-            'section' => $key, 'title' => $this->schema[$key]['title'], 'fields' => array_map(self::forBrowser(...), $this->schema[$key]['fields']),
-            'data' => $this->store->all()[$key], 'revision' => $this->store->revision($key), 'csrf' => $this->auth->token($session),
+        $screen = $this->panel->screens()[$key];
+        $data = $this->store->all()[$screen['section']];
+        return $this->page('edit', $screen['title'], $user, $session, ['current' => $key, 'section' => $screen, 'editor' => [
+            'section' => $screen['section'], 'title' => $screen['title'], 'fields' => array_map(self::forBrowser(...), $screen['fields']),
+            'data' => $data, 'videos' => (object) self::videosIn($data), 'revision' => $this->store->revision($screen['section']), 'csrf' => $this->auth->token($session),
         ]]);
+    }
+
+    /** What a pasted link is, so the editor can show it before it is saved. */
+    private function video(mixed $link): Response
+    {
+        $video = Video::parse(is_string($link) ? $link : '');
+        return Response::json(($video ? self::describe($video) : ['kind' => '', 'url' => '', 'embed' => '', 'still' => ''])
+            + ['shape' => is_string($link) && str_contains($link, '/shorts/') ? 'tall' : '', 'problem' => $video ? (new LinkCheck())->problem($video) : '']);
+    }
+
+    /** @return array{kind:string,url:string,embed:string,still:string} */
+    private static function describe(Video $video): array
+    {
+        return ['kind' => $video->kind, 'url' => $video->url, 'embed' => $video->embed(), 'still' => $video->still()];
+    }
+
+    /** @return array<string,array> every playable video in a section, by its stored address */
+    private static function videosIn(array $data): array
+    {
+        $found = [];
+        array_walk_recursive($data, static function (mixed $v) use (&$found): void {
+            $video = is_string($v) ? Video::parse($v) : null;
+            if ($video && $video->url === $v && $video->embed() !== '') {
+                $found[$v] = self::describe($video);
+            }
+        });
+        return $found;
     }
 
     private function account(array $user, array &$session, array $errors = [], array $old = [], string $form = ''): Response
@@ -309,7 +322,7 @@ final class Admin
         return $field;
     }
 
-    /** @return list<string> titles of the sections that use a file */
+    /** @return array<string,string> key => title of the sections that use a file */
     private function usedIn(string $url, array $content): array
     {
         $used = [];
@@ -320,7 +333,7 @@ final class Admin
                 }
             });
         }
-        return array_values($used);
+        return $used;
     }
 
     private function withUse(): array

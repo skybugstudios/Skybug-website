@@ -19,6 +19,33 @@ const oldLink=()=>{
 };
 oldLink();addEventListener('hashchange',oldLink);
 
+/* ---------- a picture that fails to load shows the colours behind it ---------- */
+const lost=i=>{if(i.closest('.wcard,.fl,.case,.shot,.bts'))i.style.visibility='hidden'};
+document.addEventListener('error',e=>{if(e.target.tagName==='IMG')lost(e.target)},true);
+$$('img').forEach(i=>{if(i.complete&&i.currentSrc&&!i.naturalWidth)lost(i)});
+
+/* ---------- films play here, in a frame that fits their shape ---------- */
+const NAMES={youtube:'YouTube',drive:'Google Drive'};
+document.addEventListener('click',e=>{
+  const a=e.target.closest('a[data-play]');
+  if(!a||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||!window.HTMLDialogElement)return;
+  e.preventDefault();
+  const {play,kind,shape,title}=a.dataset,make=(t,p)=>Object.assign(document.createElement(t),p);
+  const d=make('dialog',{className:'player'}),box=make('div',{className:'player-box'}),bar=make('div',{className:'player-bar'});
+  d.setAttribute('aria-label',title||'Film');d.dataset.shape=shape;
+  let v;
+  if(kind==='file')v=make('video',{src:play,controls:true,autoplay:true,playsInline:true});
+  else{v=make('iframe',{title:title||'Film',allow:'autoplay; encrypted-media; fullscreen; picture-in-picture',referrerPolicy:'strict-origin-when-cross-origin'});
+    v.src=kind==='youtube'?play+'?autoplay=1&playsinline=1&rel=0':play}
+  const close=make('button',{type:'button',className:'player-x',textContent:'×'});close.setAttribute('aria-label','Close');close.onclick=()=>d.close();
+  bar.append(make('span',{textContent:title}));
+  if(NAMES[kind])bar.append(make('a',{href:a.href,target:'_blank',rel:'noopener',textContent:'Open in '+NAMES[kind]}));
+  box.append(v);d.append(close,box,bar);
+  d.addEventListener('click',x=>{if(x.target===d)d.close()});
+  d.addEventListener('close',()=>{d.remove();document.documentElement.classList.remove('playing');a.focus({preventScroll:true})});
+  document.body.append(d);document.documentElement.classList.add('playing');d.showModal();
+});
+
 /* ---------- curtain between pages ---------- */
 const curtain=$('#curtain');
 const store={get(k){try{return sessionStorage.getItem(k)}catch{return null}},set(k,v){try{sessionStorage.setItem(k,v)}catch{}},del(k){try{sessionStorage.removeItem(k)}catch{}}};
@@ -84,10 +111,14 @@ if(ct){
 /* ---------- showreel ---------- */
 const reelBox=$('#reelBox');
 if(reelBox){
-  const yt=reelBox.dataset.youtube;
-  if(yt&&!calm)new IntersectionObserver((es,o)=>{if(!es.some(e=>e.isIntersecting))return;o.disconnect();
-    const fr=document.createElement('iframe');fr.className='yt';fr.title='Showreel';fr.allow='autoplay; encrypted-media';fr.referrerPolicy='strict-origin-when-cross-origin';fr.tabIndex=-1;fr.addEventListener('load',()=>fr.classList.add('on'));
-    fr.src=`https://www.youtube-nocookie.com/embed/${yt}?autoplay=1&mute=1&loop=1&playlist=${yt}&controls=0&playsinline=1&rel=0`;
+  const {reel,reelKind}=reelBox.dataset;
+  /* Drive has no silent looping player, so its films only open when pressed. */
+  if(reel&&reelKind!=='drive'&&!calm)new IntersectionObserver((es,o)=>{if(!es.some(e=>e.isIntersecting))return;o.disconnect();
+    const file=reelKind==='file',fr=document.createElement(file?'video':'iframe');fr.className='yt';fr.tabIndex=-1;
+    fr.addEventListener(file?'playing':'load',()=>fr.classList.add('on'));
+    if(file){Object.assign(fr,{muted:true,loop:true,autoplay:true,playsInline:true,src:reel});fr.setAttribute('aria-hidden','true')}
+    else{fr.title='Showreel';fr.allow='autoplay; encrypted-media';fr.referrerPolicy='strict-origin-when-cross-origin';
+      fr.src=`${reel}?autoplay=1&mute=1&loop=1&playlist=${reel.split('/').pop()}&controls=0&playsinline=1&rel=0`}
     $('#shots').after(fr);
   },{rootMargin:'400px'}).observe(reelBox);
   const gc=$('#grain'),gx=gc.getContext('2d'),gd=gx.createImageData(160,160);let onScreen=false;

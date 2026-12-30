@@ -252,3 +252,15 @@ footer ul{list-style:none;margin:0;padding:0}footer li a{display:inline-block;pa
 .curtain.cover{opacity:1;transition:opacity .28s ease}
 .reel .yt{opacity:0;transition:opacity .6s}.reel .yt.on{opacity:1}
 @media(max-width:480px){nav ul{width:100%;flex-wrap:nowrap;justify-content:space-between;gap:0;margin:0 -4px}nav ul a{padding:10px 4px;font-size:clamp(11px,3.2vw,12px);letter-spacing:.04em;white-space:nowrap}}
+/* YouTube pads its pictures to 4:3 with black bars; this crops them off */
+:is(.wcard .th,.fl,.case .img,.shot,.bts figure) img[src*="i.ytimg.com"]{top:-16.7%;height:133.4%;bottom:auto}
+/* film player: as big as the screen allows, in the film's own shape */
+.playing{overflow:hidden}
+.player{--r:16/9;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:56px 16px 12px;border:0;background:rgba(5,5,5,.94);color:var(--ink);overflow:hidden}
+.player[open]{display:flex;flex-direction:column;align-items:center;justify-content:center}.player[data-shape=tall]{--r:9/16}.player[data-shape=square]{--r:1}
+.player-box{aspect-ratio:var(--r);width:min(100%,1280px,calc((100dvh - 124px)*var(--r)));background:#000;border-radius:6px;overflow:hidden;flex:none}
+.player-box>*{display:block;width:100%;height:100%;border:0;object-fit:contain}
+.player-bar{width:100%;max-width:1280px;height:44px;margin-top:8px;display:flex;align-items:center;justify-content:space-between;gap:16px;font-size:16px}.player-bar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.player-bar a{flex:none;line-height:44px}
+.player-x{position:absolute;right:10px;top:6px;width:46px;height:46px;border:0;border-radius:50%;background:none;color:var(--ink);font:400 34px/1 Urbanist,sans-serif;cursor:pointer}.player-x:hover{background:rgba(255,255,255,.12)}
+.reel-play{position:absolute;left:50%;bottom:clamp(76px,13vh,130px);transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:10px;min-height:48px;padding:0 22px;border-radius:999px;background:rgba(5,5,5,.55);border:1px solid rgba(255,255,255,.35);color:#fff;font-weight:600;text-decoration:none;white-space:nowrap;transition:background .2s,color .2s}.reel-play i{font-style:normal}.reel-play:hover{background:var(--yel);color:#111}
+.bts .play{position:absolute;inset:0;display:block}.bts .play i{position:absolute;inset:0;margin:auto;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:rgba(5,5,5,.55);border:1px solid rgba(255,255,255,.4);color:#fff;font-style:normal}.bts .play:hover i{background:var(--yel);color:#111}

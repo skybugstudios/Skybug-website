@@ -36,9 +36,15 @@ test('every panel page is clean on desktop and phone, in both themes', async () 
       const l = await layout(page);
       assert.equal(l.overflow, 0, `${u} at ${viewport.width}`);
       assert.deepEqual(l.broken, [], u);
+      if (await page.locator('.pcard .open').count()) {
+        await page.locator('.pcard .open').first().click();
+        const sheet = await page.locator('dialog.sheet').evaluate(async d => { await Promise.all(d.getAnimations().map(a => a.finished)); const b = d.querySelector('.sheet-body'), r = d.getBoundingClientRect(); return { sideways: b.scrollWidth - b.clientWidth, fits: r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight }; });
+        assert.deepEqual(sheet, { sideways: 0, fits: true }, `${u} sheet at ${viewport.width}`);
+      }
     }
   }
   await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(s.base + '/admin');
   const before = await page.evaluate(() => document.documentElement.dataset.theme);
   await page.click('#theme');
   await page.reload();
@@ -47,38 +53,97 @@ test('every panel page is clean on desktop and phone, in both themes', async () 
   assert.deepEqual(page.problems, []);
 });
 
+test('a preview picture that does not load is hidden', async () => {
+  await page.goto(s.base + '/admin');
+  await page.locator('[data-place="Showreel"] img').waitFor({ state: 'hidden' });
+});
+
 test('a checkbox lines up with its label', async () => {
-  await page.goto(s.base + '/admin/edit/work');
+  await page.goto(s.base + '/admin/edit/films');
   const middle = q => page.locator(q).first().evaluate(e => { const r = e.getBoundingClientRect(); return r.top + r.height / 2; });
   assert.equal(Math.abs(await middle('.check input') - await middle('.check span')) <= 2, true);
 });
 
-test('adding a film with a pasted YouTube link puts it on the website', async () => {
-  await page.goto(s.base + '/admin/edit/work');
-  await page.click('[data-item="categories.1"]>header .open');
-  await page.click('[data-path="categories.1.films"]>.btn');
-  const f = k => page.locator(`[data-path="categories.1.films.0.${k}"] input`).first();
+const box = p => page.locator(`[data-path="${p}"] :is(input,textarea)`).first();
+const DRIVE = '1AbCdEfGhIjKlMnOpQrStUvWxYz_-0123';
+
+test('the dashboard leads straight to an empty category, where a film can be added', async () => {
+  await page.goto(s.base + '/admin');
+  await page.click('[data-place="Documentaries & CSR"]');
+  assert.equal(await page.locator('[role=tab][aria-selected=true] .name').innerText(), 'Documentaries & CSR');
+  assert.equal(await page.locator('.pcard').count(), 0);
+  await page.click('.addcard');
+  const f = k => box(`categories.1.films.0.${k}`);
+  await f('video').fill('https://www.youtube.com/watch?v=GgMIiwjEbcA&t=5s');
+  await page.locator('.sheet iframe[src^="https://www.youtube-nocookie.com/embed/GgMIiwjEbcA"]').waitFor();
+  assert.match(await page.locator('.sheet .vnote').innerText(), /YouTube/);
   await f('title').fill('River <People>');
   await f('format').fill('Documentary');
   await f('line').fill('A year on the Sabarmati.');
-  await f('youtube').fill('https://www.youtube.com/watch?v=GgMIiwjEbcA&t=5s');
+  await page.click('.sheet >> text=Done');
+  await page.locator('.sheet').waitFor({ state: 'detached' });
   assert.equal(await page.locator('#state').innerText(), 'You have unsaved changes');
+  assert.equal(await page.locator('.pcard .name').innerText(), 'River <People>');
   await save();
-  assert.equal(await f('youtube').inputValue(), 'GgMIiwjEbcA');
+  assert.equal(await page.locator('[role=tab][aria-selected=true] .name').innerText(), 'Documentaries & CSR', 'saving stays in the same category');
+  await page.click('.pcard .open');
+  assert.equal(await f('video').inputValue(), 'https://youtu.be/GgMIiwjEbcA');
+  await page.keyboard.press('Escape');
   const html = await siteText('/work');
   assert.match(html, /River &lt;People&gt;/);
-  assert.match(html, /https:\/\/youtu\.be\/GgMIiwjEbcA/);
+  assert.match(html, /data-play="https:\/\/www\.youtube-nocookie\.com\/embed\/GgMIiwjEbcA"/);
 });
 
-test('mistakes are shown next to the field and nothing goes live', async () => {
-  await page.goto(s.base + '/admin/edit/work');
-  await page.click('[data-item="categories.0"]>header .open');
-  await page.click('[data-item="categories.0.films.0"]>header .open');
-  await page.locator('[data-path="categories.0.films.0.title"] input').fill('');
-  await page.click('[data-item="categories.0"]>header .open');
+test('a Google Drive video can be added and saved from the side sheet', async () => {
+  await page.goto(s.base + '/admin/edit/ai-films');
+  await page.click('.addcard');
+  await box('showcase.0.video').fill(`https://drive.google.com/file/d/${DRIVE}/view?usp=sharing`);
+  await page.locator(`.sheet iframe[src="https://drive.google.com/file/d/${DRIVE}/preview"]`).waitFor();
+  assert.match(await page.locator('.sheet .vnote').innerText(), /Anyone with the link/);
+  await box('showcase.0.title').fill('Dream');
+  await box('showcase.0.format').fill('AI film');
+  await box('showcase.0.line').fill('Made with AI.');
+  await page.click('.sheet >> text=Save changes');
+  await toast('Saved. Your changes are live.');
+  await page.locator('.sheet').waitFor({ state: 'detached' });
+  assert.match(await siteText('/skybug-ai'), new RegExp(`data-play="https://drive.google.com/file/d/${DRIVE}/preview"`));
+});
+
+test('a YouTube Short is set to vertical, and a wrong link is explained', async () => {
+  await page.goto(s.base + '/admin/edit/films#music-videos');
+  await page.click('.pcard .open');
+  const v = box('categories.3.films.0.video');
+  await v.fill('https://drive.google.com/drive/folders/' + DRIVE);
+  await page.locator('.sheet .vnote.bad', { hasText: 'folder' }).waitFor();
+  assert.equal(await page.locator('.sheet iframe').count(), 0);
+  await v.fill('https://www.youtube.com/shorts/uD_TIbJluYM');
+  await page.locator('.sheet iframe').waitFor();
+  assert.equal(await page.locator('[data-path="categories.3.films.0.shape"] select').inputValue(), 'tall');
+  const r = await page.locator('.sheet iframe').boundingBox();
+  assert.equal(Math.abs(r.width / r.height - 9 / 16) < 0.02, true);
+  page.once('dialog', d => d.accept());
+});
+
+test('an added film that was never filled in goes away again', async () => {
+  await page.goto(s.base + '/admin/edit/films');
+  const n = await page.locator('.pcard').count();
+  await page.click('.addcard');
+  await page.keyboard.press('Escape');
+  await page.locator('.sheet').waitFor({ state: 'detached' });
+  assert.equal(await page.locator('.pcard').count(), n);
+  assert.equal(await page.locator('#state').innerText(), 'All changes are live');
+});
+
+test('mistakes open the film they are in and nothing goes live', async () => {
+  await page.goto(s.base + '/admin/edit/films');
+  await page.click('.pcard .open');
+  await box('categories.0.films.0.title').fill('');
+  await page.click('.sheet >> text=Done');
+  await page.locator('.sheet').waitFor({ state: 'detached' });
+  await page.click('[role=tab]:has-text("Corporate films")');
   await page.click('#save');
   await toast('Some fields need another look.');
-  const field = page.locator('[data-path="categories.0.films.0.title"]');
+  const field = page.locator('.sheet [data-path="categories.0.films.0.title"]');
   assert.equal(await field.locator('.err').innerText(), 'Film or client name is needed.');
   assert.equal(await field.locator('input').evaluate(i => i === document.activeElement), true);
   assert.match(await siteText('/work'), /AISSHPRA Jewels/);
@@ -86,37 +151,84 @@ test('mistakes are shown next to the field and nothing goes live', async () => {
   page.once('dialog', d => d.accept());
 });
 
-test('list items can be added, moved, removed and brought back', async () => {
+test('categories can be renamed, moved and added', async () => {
+  await page.goto(s.base + '/admin/edit/films');
+  const tabs = () => page.locator('[role=tab] .name').allInnerTexts();
+  await page.click('text=Category settings');
+  await box('categories.0.name').fill('Ads');
+  assert.equal((await tabs())[0], 'Ads');
+  await page.click('text=Move later');
+  assert.equal((await tabs())[1], 'Ads');
+  assert.equal(await page.locator('[role=tab][aria-selected=true] .name').innerText(), 'Ads');
+  await page.click('text=Add category');
+  await page.locator('[data-path="categories.10.name"] input').fill('Reels & Shorts');
+  assert.equal(await box('categories.10.slug').inputValue(), 'reels-shorts');
+  await box('categories.10.line').fill('Short and vertical.');
+  await save();
+  assert.match(await siteText('/work'), /id="reels-shorts"/);
+  await page.locator('[role=tab][aria-selected=true]').press('Home');
+  assert.equal(await page.locator('[role=tab]').first().getAttribute('aria-selected'), 'true');
+});
+
+test('cards can be moved, removed and brought back', async () => {
   await page.goto(s.base + '/admin/edit/clients');
-  const names = () => page.locator('.item .open span').allInnerTexts();
+  const names = () => page.locator('.pcard .name').allInnerTexts();
   const first = await names();
-  await page.click('[aria-label="Move Zydus down"]');
+  await page.click('[aria-label="Move Zydus later"]');
   assert.deepEqual((await names()).slice(0, 2), [first[1], 'Zydus']);
-  await page.click('[aria-label="Remove Zydus"]');
+  await page.locator('.pcard .open').nth(1).click();
+  await page.click('.sheet >> text=Remove client');
+  await page.locator('.sheet').waitFor({ state: 'detached' });
   assert.equal((await names()).includes('Zydus'), false);
   await page.click('.toast >> text=Undo');
   assert.deepEqual((await names()).slice(0, 2), [first[1], 'Zydus']);
+  await page.locator('.pcard').nth(1).dragTo(page.locator('.pcard').nth(3));
+  assert.equal((await names())[3], 'Zydus');
   await save();
   const html = await siteText('/about');
   assert.equal(html.indexOf('alt="Torrent Pharma"') < html.indexOf('alt="Zydus"'), true);
 });
 
-test('a photo can be uploaded from the editor and shows on the website', async () => {
+test('several photos can be added to a section at once', async () => {
   await page.goto(s.base + '/admin/edit/bts');
-  await page.click('text=Add photo or clip');
-  await page.locator('[data-path="items.0.media"] button').first().click();
-  await page.setInputFiles('dialog input[type=file]', { name: 'Shoot day.webp', mimeType: 'image/webp', buffer: fs.readFileSync(path.resolve(__dirname, '../../public_html/assets/team/dev.webp')) });
-  await page.locator('dialog').waitFor({ state: 'detached' });
-  await page.locator('[data-path="items.0.caption"] input').fill('Shoot day');
+  const buffer = fs.readFileSync(path.resolve(__dirname, '../../public_html/assets/team/dev.webp'));
+  await page.setInputFiles('.bulk input[type=file]', ['Shoot day.webp', 'Second_unit.webp'].map(name => ({ name, mimeType: 'image/webp', buffer })));
+  await page.locator('.pcard').nth(1).waitFor();
+  assert.deepEqual(await page.locator('.pcard .name').allInnerTexts(), ['Shoot day', 'Second unit']);
+  await page.click('.addcard');
+  await box('items.2.media').fill('https://youtu.be/uD_TIbJluYM');
+  await page.locator('.sheet iframe').waitFor();
+  await box('items.2.caption').fill('Making of');
+  await page.click('.sheet >> text=Done');
+  await page.locator('.sheet').waitFor({ state: 'detached' });
   await save();
-  const url = (await siteText('/')).match(/\/uploads\/shoot-day-[0-9a-f]+\.webp/)[0];
-  uploads.push(url);
-  assert.equal((await fetch(s.base + url)).status, 200);
+  const urls = (await siteText('/')).match(/\/uploads\/[\w-]+\.webp/g);
+  uploads.push(...urls);
+  assert.equal(new Set(urls).size, 2);
+  assert.equal((await fetch(s.base + urls[0])).status, 200);
   await page.goto(s.base + '/admin/media');
-  await page.locator(`[data-url="${url}"] [data-delete]`).click();
+  await page.click('.filters >> text=Behind the scenes');
+  assert.equal(await page.locator('#media li:visible').count(), 2);
+  await page.fill('#find', 'second');
+  assert.equal(await page.locator('#media li:visible').count(), 1);
+  await page.fill('#find', '');
+  await page.locator(`[data-url="${urls[0]}"] [data-delete]`).click();
   await page.click('dialog button:text("Delete file")');
   await toast('still used in Behind the scenes');
   page.problems = page.problems.filter(p => !p.includes('409'));
+});
+
+test('a team photo can be uploaded from the side sheet', async () => {
+  await page.goto(s.base + '/admin/edit/team');
+  await page.click('.pcard .open');
+  await page.click('.sheet [data-path="members.0.photo"] button');
+  await page.setInputFiles('dialog:not(.sheet) input[type=file]', { name: 'New face.webp', mimeType: 'image/webp', buffer: fs.readFileSync(path.resolve(__dirname, '../../public_html/assets/team/het.webp')) });
+  await page.locator('dialog:not(.sheet)').waitFor({ state: 'detached' });
+  await page.click('.sheet >> text=Save changes');
+  await toast('Saved. Your changes are live.');
+  const url = (await siteText('/about')).match(/\/uploads\/new-face-[0-9a-f]+\.webp/)[0];
+  uploads.push(url);
+  await page.goto(s.base + '/admin/media');
 });
 
 test('a file that is not allowed is explained', async () => {
@@ -190,9 +302,9 @@ test('the phone menu opens and closes with the keyboard', async () => {
   await page.setViewportSize({ width: 375, height: 740 });
   await page.goto(s.base + '/admin');
   await page.click('#menu');
-  await page.locator('.side a', { hasText: 'Team' }).waitFor({ state: 'visible' });
+  await page.locator('.side a', { hasText: 'Client logos' }).waitFor({ state: 'visible' });
   await page.keyboard.press('Escape');
-  await page.locator('.side a', { hasText: 'Team' }).waitFor({ state: 'hidden' });
+  await page.locator('.side a', { hasText: 'Client logos' }).waitFor({ state: 'hidden' });
   await page.setViewportSize({ width: 1440, height: 900 });
 });
 

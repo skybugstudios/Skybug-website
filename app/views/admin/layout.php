@@ -1,12 +1,17 @@
 <?php
 $groups = [];
-foreach ($schema as $key => $s) {
-    $groups[$s['nav']][] = ['key' => $key, 'to' => "/admin/edit/$key", 'icon' => $s['icon'], 'title' => $s['title']];
+foreach ($panel->menu() as $name => $keys) {
+    foreach ($keys as $key) {
+        $x = $panel->screens()[$key];
+        $groups[$name][] = ['key' => $key, 'to' => "/admin/edit/$key", 'icon' => $x['icon'], 'title' => $x['title']];
+    }
 }
-$groups['Library'][] = ['key' => 'media', 'to' => '/admin/media', 'icon' => 'image', 'title' => 'Media library'];
-$groups['Settings'][] = ['key' => 'history', 'to' => '/admin/history', 'icon' => 'history', 'title' => 'History'];
-$groups['Settings'][] = ['key' => 'account', 'to' => '/admin/account', 'icon' => 'user', 'title' => 'Account and people'];
-$top = [['key' => 'overview', 'to' => '/admin', 'icon' => 'dashboard', 'title' => 'Dashboard'], ['key' => 'seo-check', 'to' => '/admin/seo', 'icon' => 'gauge', 'title' => 'SEO check']];
+$groups['Media'][] = ['key' => 'media', 'to' => '/admin/media', 'icon' => 'image', 'title' => 'All files'];
+array_push($groups['Settings'],
+    ['key' => 'seo-check', 'to' => '/admin/seo', 'icon' => 'gauge', 'title' => 'SEO check'],
+    ['key' => 'history', 'to' => '/admin/history', 'icon' => 'history', 'title' => 'History'],
+    ['key' => 'account', 'to' => '/admin/account', 'icon' => 'user', 'title' => 'Account and people']);
+$top = [['key' => 'overview', 'to' => '/admin', 'icon' => 'dashboard', 'title' => 'Dashboard']];
 $here = $template === 'seo' ? 'seo-check' : $current;
 $link = static fn (array $l): string => '<li><a href="' . $e($l['to']) . '"' . ($l['key'] === $here ? ' aria-current="page"' : '') . '>' . $part('admin/icon', ['name' => $l['icon']]) . '<span>' . $e($l['title']) . '</span></a></li>';
 ?>

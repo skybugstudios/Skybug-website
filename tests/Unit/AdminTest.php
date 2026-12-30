@@ -175,12 +175,13 @@ class AdminTest extends AppTestCase
     public function test_every_section_has_an_editor(): void
     {
         $this->setUpOwner();
-        foreach (array_keys(self::schema()) as $key) {
+        foreach ((new \Skybug\Panel(self::schema(), require self::root() . '/config/panel.php'))->screens() as $key => $screen) {
             $r = $this->get("/admin/edit/$key");
             self::assertSame(200, $r->status, $key);
             $data = json_decode(self::dom($r->body)->evaluate('string(//script[@id="editor-data"])'), true, 512, JSON_THROW_ON_ERROR);
-            self::assertSame($key, $data['section']);
-            self::assertEquals($this->store()->all()[$key], $data['data']);
+            self::assertSame($screen['section'], $data['section']);
+            self::assertSame(array_keys($screen['fields']), array_keys($data['fields']));
+            self::assertEquals($this->store()->all()[$screen['section']], $data['data']);
         }
         self::assertSame(404, $this->get('/admin/edit/nope')->status);
     }
@@ -397,5 +398,48 @@ class AdminTest extends AppTestCase
         self::assertSame(304, $ask(['if-none-match' => $whole->headers['ETag']])->status);
         self::assertSame(405, $ask([], 'DELETE')->status);
         self::assertSame(404, $this->get('/uploads/.htaccess')->status);
+    }
+
+    public function test_the_dashboard_lists_every_place_that_holds_media(): void
+    {
+        $this->setUpOwner();
+        $x = self::dom($this->get('/admin')->body);
+        $places = [];
+        foreach ($x->query('//*[@data-place]') as $n) {
+            self::assertInstanceOf(\DOMElement::class, $n);
+            $places[$n->getAttribute('data-place')] = [$n->getAttribute('data-count'), $n->getAttribute('data-missing'), $n->getAttribute('href')];
+        }
+        self::assertSame(['1', '0', '/admin/edit/showreel'], $places['Showreel']);
+        self::assertSame(['0', '0', '/admin/edit/films#testimonials'], $places['Testimonials']);
+        self::assertSame(['2', '1', '/admin/edit/films#music-videos'], $places['Music videos']);
+        self::assertSame('/admin/edit/ai-films', $places['Skybug.ai films'][2]);
+        self::assertSame('36', $places['Clients'][0]);
+        self::assertSame('6', $places['Clients'][1]);
+    }
+
+    public function test_the_media_page_says_where_each_file_is_used(): void
+    {
+        $this->setUpOwner();
+        $x = self::dom($this->get('/admin/media')->body);
+        self::assertSame('team', $x->evaluate("string(//li[@data-url='/assets/team/dev.webp']/@data-used)"));
+        self::assertSame('featured work', $x->evaluate("string(//li[@data-url='/assets/films/iffco.webp']/@data-used)"));
+        self::assertStringContainsString('https://drive.google.com', $this->get('/admin/media')->headers['Content-Security-Policy']);
+    }
+
+    public function test_a_pasted_link_is_explained_before_it_is_saved(): void
+    {
+        self::assertSame(303, $this->get('/admin/video')->status);
+        $this->setUpOwner();
+        $was = getenv('HTTPS_PROXY');
+        putenv('HTTPS_PROXY=http://127.0.0.1:9');
+        try {
+            $ask = fn (string $link): array => json_decode($this->app->handle(new Request('GET', '/admin/video', ['link' => $link]), $this->session)->body, true);
+            self::assertSame(['kind' => 'youtube', 'url' => 'https://youtu.be/uD_TIbJluYM', 'embed' => 'https://www.youtube-nocookie.com/embed/uD_TIbJluYM',
+                'still' => 'https://i.ytimg.com/vi/uD_TIbJluYM/hqdefault.jpg', 'shape' => 'tall', 'problem' => ''], $ask('https://www.youtube.com/shorts/uD_TIbJluYM'));
+            self::assertSame('', $ask('https://youtu.be/uD_TIbJluYM')['shape']);
+            self::assertSame('', $ask('https://drive.google.com/drive/folders/1AbCdEfGhIjKlMnOpQrStUvWxYz')['kind']);
+        } finally {
+            putenv($was === false ? 'HTTPS_PROXY' : "HTTPS_PROXY=$was");
+        }
     }
 }

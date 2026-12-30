@@ -113,3 +113,75 @@ test('film stills stay up until the showreel has loaded', async () => {
   await page.waitForFunction(() => getComputedStyle(document.querySelector('#reelBox iframe')).opacity === '1');
   await page.context().close();
 });
+
+for (const [name, viewport] of [['desktop', { width: 1440, height: 900 }], ['a phone', { width: 375, height: 740 }], ['a phone on its side', { width: 740, height: 360 }]]) {
+  test(`films open in a player that fits ${name}`, async () => {
+    const page = await s.page({ viewport });
+    await page.goto(s.base + '/work');
+    const card = page.locator('.wcard[data-play]').first();
+    for (const [shape, ratio] of [['wide', 16 / 9], ['tall', 9 / 16], ['square', 1]]) {
+      await card.evaluate((c, v) => { c.dataset.shape = v; }, shape);
+      await card.click();
+      const frame = page.locator('.player iframe');
+      assert.match(await frame.getAttribute('src'), /^https:\/\/www\.youtube-nocookie\.com\/embed\/[\w-]{11}\?/);
+      const r = await frame.boundingBox();
+      assert.equal(Math.abs(r.width / r.height - ratio) < 0.02, true, `${shape} is ${r.width}x${r.height}`);
+      assert.equal(r.x >= 0 && r.y >= 0 && r.x + r.width <= viewport.width && r.y + r.height <= viewport.height, true, `${shape} fits`);
+      assert.equal(r.width > viewport.width * .9 || r.height > viewport.height * .6, true, `${shape} is as big as it can be`);
+      const link = await page.locator('.player a').boundingBox();
+      assert.equal(link.y + link.height <= viewport.height && link.y >= r.y + r.height, true, 'the link under the video is on screen');
+      await page.keyboard.press('Escape');
+      await page.locator('.player').waitFor({ state: 'detached' });
+    }
+    assert.equal(await card.evaluate(c => c === document.activeElement), true);
+    assert.equal(page.url(), s.base + '/work');
+    assert.deepEqual(page.problems, []);
+    await page.context().close();
+  });
+}
+
+test('Google Drive videos and uploaded clips use the same player', async () => {
+  const page = await s.page();
+  await page.goto(s.base + '/work');
+  const card = page.locator('.wcard[data-play]').first();
+  const drive = 'https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz_-0123/preview';
+  await card.evaluate((c, u) => { c.dataset.kind = 'drive'; c.dataset.play = u; }, drive);
+  await card.click();
+  assert.equal(await page.locator('.player iframe').getAttribute('src'), drive);
+  assert.match(await page.locator('.player a').innerText(), /Google Drive/);
+  await page.click('.player [aria-label="Close"]');
+  await card.evaluate(c => { c.dataset.kind = 'file'; c.dataset.play = '/uploads/none-1a2b3c4d.mp4'; });
+  await card.click();
+  assert.equal(await page.locator('.player video[controls]').count(), 1);
+  await page.context().close();
+});
+
+test('the showreel can be played with sound', async () => {
+  const page = await s.page();
+  await page.goto(s.base);
+  await page.locator('#reel').scrollIntoViewIfNeeded();
+  await page.click('#reelPlay');
+  assert.match(await page.locator('.player iframe').getAttribute('src'), /Zp5-TKsk9n4\?autoplay=1(?!.*mute)/);
+  await page.context().close();
+});
+
+test('YouTube pictures are shown without their black bars', async () => {
+  const page = await s.page();
+  await page.goto(s.base + '/work');
+  const [img, frame] = await page.locator('.wcard .th').first().evaluate(t => {
+    const i = t.querySelector('img'); i.src = 'https://i.ytimg.com/vi/x/hqdefault.jpg'; i.style.transition = 'none';
+    return [i, t].map(e => { const r = e.getBoundingClientRect(); return [r.top, r.height]; });
+  });
+  assert.equal(img[1] / frame[1] > 1.32, true);
+  assert.equal(Math.abs((img[0] + img[1] / 2) - (frame[0] + frame[1] / 2)) < 1, true);
+  await page.context().close();
+});
+
+test('a picture that does not load gives way to the film’s colours', async () => {
+  const page = await s.page();
+  await page.route('**/assets/films/waff.webp*', r => r.fulfill({ status: 200, contentType: 'text/html', body: '' }));
+  await page.goto(s.base + '/work');
+  await page.locator('.wcard:has(h3:text("WAFF"))').scrollIntoViewIfNeeded();
+  await page.locator('.wcard:has(h3:text("WAFF")) img').waitFor({ state: 'hidden' });
+  await page.context().close();
+});

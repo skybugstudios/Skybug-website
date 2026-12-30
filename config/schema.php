@@ -7,8 +7,12 @@
  * content/default.json, and print it in app/views. The editor builds itself
  * from this file.
  *
- * Field types: text, textarea, email, url, link, image, media, youtube, number,
+ * Field types: text, textarea, email, url, link, image, media, video, number,
  * bool, select, slug, path, gradient, tags, list.
+ *
+ * `more` hides a field under “More options”. `look` tells the editor how to draw
+ * a list: as picture cards or as tabs. Without it a list is a set of rows.
+ * config/panel.php decides which page each group of fields is on.
  */
 
 declare(strict_types=1);
@@ -25,12 +29,13 @@ $group = static fn (string $name, array $fields): array =>
     array_map(static fn (array $f): array => $f + ['group' => $name], $fields);
 
 $media = [
-    'youtube' => $of('youtube', 'YouTube link', false, 'Paste any YouTube link or video ID.'),
-    'link' => $of('url', 'Other link', false, 'Used only when there is no YouTube link.'),
-    'image' => $of('image', 'Still image', false, 'Leave empty to use the YouTube thumbnail, or the colours below.'),
-    'gradient' => $of('gradient', 'Background colours', true, 'Shown when there is no image.'),
+    'image' => $of('image', 'Cover picture', false, 'Leave empty to use the picture from YouTube or Google Drive.', ['more' => true]),
+    'gradient' => $of('gradient', 'Background colours', true, 'Shown when there is no picture.', ['more' => true]),
 ];
+$filmCards = ['look' => ['type' => 'cards', 'video' => 'video', 'picture' => 'image', 'ratio' => '16/10', 'line' => 'format']];
 $film = [
+    'video' => $of('video', 'Video', false, '', ['elsewhere' => true]),
+    'shape' => $of('select', 'Video shape', true, '', ['options' => ['wide' => 'Wide (16:9)', 'tall' => 'Vertical (9:16), like Reels and Shorts', 'square' => 'Square (1:1)']]),
     'title' => $text('Film or client name', 80),
     'format' => $text('Format', 60),
     'line' => $text('One line', 160),
@@ -40,14 +45,14 @@ $faq = ['question' => $text('Question', 160), 'answer' => $area('Answer', 800)];
 
 return [
     'home' => [
-        'title' => 'Home', 'nav' => 'Pages', 'icon' => 'home', 'view' => '/', 'summary' => 'Hero, showreel, numbers and section headings.',
+        'title' => 'Home',
         'fields' => $group('Hero', [
             'hero_title' => $text('Headline', 90),
             'hero_text' => $area('Text', 200),
             'hero_hint' => $text('Hint at the bottom', 60, false),
         ]) + $group('Showreel', [
             'reel_title' => $text('Title', 60),
-            'reel_youtube' => $of('youtube', 'Showreel on YouTube', false, 'Plays muted on a loop. Leave empty to show film stills.'),
+            'reel_video' => $of('video', 'Showreel video', false, 'A YouTube or uploaded video plays silently behind the title, and visitors can press play for sound. A Google Drive video only plays when pressed. Leave empty to show film pictures.'),
         ]) + $group('Introduction', [
             'intro_label' => $text('Small label', 80), 'intro_title' => $text('Heading', 120), 'intro_text' => $area('Text'),
             'statement_title' => $area('Statement', 240), 'statement_text' => $area('Statement text'),
@@ -75,24 +80,24 @@ return [
         ]),
     ],
     'work' => [
-        'title' => 'Work and films', 'nav' => 'Pages', 'icon' => 'film', 'view' => '/work', 'summary' => 'Film categories and every film in them.',
+        'title' => 'Films and Work page',
         'fields' => $group('Page header', [
             'label' => $text('Small label', 80), 'title' => $text('Heading'), 'text' => $area('Text'),
         ]) + $group('Films', [
-            'show_coming_soon' => $of('bool', 'Fill short rows with “Film coming soon” frames'),
+            'show_coming_soon' => $of('bool', 'Show “Film coming soon” frames', false, 'Turn this off to hide empty categories until they have a film.'),
             'categories' => $list('Categories', 'category', 'name', [
                 'name' => $text('Name', 60),
                 'slug' => $of('slug', 'Link name', true, 'Used in links, like /work#music-videos. Lowercase letters, numbers and dashes.'),
                 'line' => $area('Description', 240),
                 'deliverables' => $of('tags', 'What it includes'),
-                'films' => $list('Films', 'film', 'title', $film, 60),
-            ], 20),
+                'films' => $list('Films', 'film', 'title', $film, 60) + $filmCards,
+            ], 20) + ['look' => ['type' => 'tabs', 'list' => 'films']],
         ]) + $group('Behind the scenes', [
             'bts_label' => $text('Small label', 80), 'bts_title' => $text('Heading'), 'bts_text' => $area('Text'),
         ]) + $group('Closing', ['quote' => $area('Quote', 200), 'button' => $text('Button', 40)]),
     ],
     'services' => [
-        'title' => 'Services', 'nav' => 'Pages', 'icon' => 'layers', 'view' => '/services', 'summary' => 'What you offer and how a film happens.',
+        'title' => 'Services',
         'fields' => $group('Page header', [
             'label' => $text('Small label', 80), 'title' => $text('Heading'), 'text' => $area('Text'),
         ]) + $group('Services', [
@@ -104,7 +109,7 @@ return [
         ]) + $group('Closing', ['quote' => $area('Quote', 200), 'button' => $text('Button', 40)]),
     ],
     'ai' => [
-        'title' => 'Skybug.ai', 'nav' => 'Pages', 'icon' => 'spark', 'view' => '/skybug-ai', 'summary' => 'The AI filmmaking page and showcase.',
+        'title' => 'Skybug.ai',
         'fields' => $group('Page header', [
             'label' => $text('Small label', 80), 'title' => $text('Heading'), 'text' => $area('Text'),
             'button' => $text('Main button', 40), 'showcase_button' => $text('Showcase button', 40),
@@ -113,7 +118,8 @@ return [
             'makes' => $list('Offers', 'offer', 'title', $point, 12),
         ]) + $group('Showcase', [
             'showcase_label' => $text('Small label', 80), 'showcase_title' => $text('Heading'), 'showcase_text' => $area('Text'),
-            'showcase' => $list('AI films', 'AI film', 'title', $film, 60),
+        ]) + $group('AI films', [
+            'showcase' => $list('AI films', 'film', 'title', $film, 60) + $filmCards,
         ]) + $group('Why Skybug.ai', [
             'why_label' => $text('Small label', 80), 'why_title' => $text('Heading'),
             'whys' => $list('Reasons', 'reason', 'title', $point, 8), 'steps' => $list('Steps', 'step', 'title', $point, 9),
@@ -122,7 +128,7 @@ return [
         ]) + $group('Closing', ['quote' => $area('Quote', 200), 'quote_button' => $text('Button', 40)]),
     ],
     'about' => [
-        'title' => 'About', 'nav' => 'Pages', 'icon' => 'info', 'view' => '/about', 'summary' => 'Studio story and beliefs.',
+        'title' => 'About',
         'fields' => $group('Page header', [
             'label' => $text('Small label', 80), 'title' => $text('Heading'), 'text' => $area('Text'),
         ]) + $group('Team heading', [
@@ -136,7 +142,7 @@ return [
         ]) + $group('Closing', ['quote' => $area('Quote', 200), 'quote_button' => $text('Button', 40)]),
     ],
     'contact' => [
-        'title' => 'Contact', 'nav' => 'Pages', 'icon' => 'mail', 'view' => '/contact', 'summary' => 'The WhatsApp brief form and questions.',
+        'title' => 'Contact',
         'fields' => $group('Page header', [
             'label' => $text('Small label', 80), 'title' => $text('Heading'), 'text' => $area('Text'),
         ]) + $group('Brief form', [
@@ -147,41 +153,40 @@ return [
         ]) + $group('Questions', ['faqs' => $list('Questions', 'question', 'question', $faq, 30)]),
     ],
     'featured' => [
-        'title' => 'Featured films', 'nav' => 'Library', 'icon' => 'star', 'view' => '/', 'summary' => 'Films in the home page slider and floating frames.',
+        'title' => 'Featured on Home',
         'fields' => $group('Featured films', [
-            'items' => $list('Films', 'film', 'title', array_slice($film, 0, 3) + ['story' => $area('Short story', 300)] + $media, 20, 1,
-                'The first 6 float under the showreel and the first 8 are in the slider.'),
+            'items' => $list('Films', 'film', 'title', array_slice($film, 0, 5) + ['story' => $area('Short story', 300)] + $media, 20, 1) + $filmCards,
         ]),
     ],
     'team' => [
-        'title' => 'Team', 'nav' => 'Library', 'icon' => 'users', 'view' => '/about', 'summary' => 'Crew photos, names and roles.',
+        'title' => 'Team',
         'fields' => $group('Team', [
             'members' => $list('People', 'person', 'name', [
                 'name' => $text('Name', 60), 'role' => $text('Role', 120), 'line' => $area('One line', 160, false),
                 'photo' => $of('image', 'Photo', false, 'Portrait, 4:5. Initials show when there is no photo.'),
-            ], 40),
+            ], 40) + ['look' => ['type' => 'cards', 'picture' => 'photo', 'ratio' => '4/5', 'line' => 'role']],
         ]),
     ],
     'clients' => [
-        'title' => 'Clients', 'nav' => 'Library', 'icon' => 'badge', 'view' => '/about', 'summary' => 'The client logo wall.',
+        'title' => 'Clients',
         'fields' => $group('Clients', [
             'items' => $list('Clients', 'client', 'name', [
                 'name' => $text('Name', 80),
                 'logo' => $of('image', 'White logo', false, 'White on transparent. The name shows as text when there is no logo.'),
-            ], 120),
+            ], 120) + ['look' => ['type' => 'cards', 'picture' => 'logo', 'ratio' => '16/10', 'fit' => 'contain', 'bulk' => true]],
         ]),
     ],
     'bts' => [
-        'title' => 'Behind the scenes', 'nav' => 'Library', 'icon' => 'camera', 'view' => '/work', 'summary' => 'Shoot photos and clips.',
+        'title' => 'Behind the scenes',
         'fields' => $group('Behind the scenes', [
             'items' => $list('Photos and clips', 'photo or clip', 'caption', [
-                'media' => $of('media', 'Photo or video', true), 'caption' => $text('Caption', 60),
+                'media' => $of('media', 'Photo or video', true, ''), 'caption' => $text('Caption', 60),
                 'size' => $of('select', 'Size', true, '', ['options' => ['normal' => 'Normal', 'wide' => 'Wide', 'tall' => 'Tall', 'large' => 'Large']]),
-            ], 40, 0, 'The section stays hidden on the website until you add the first one.'),
+            ], 40) + ['look' => ['type' => 'cards', 'picture' => 'media', 'ratio' => '16/10', 'bulk' => true]],
         ]),
     ],
     'site' => [
-        'title' => 'Business details', 'nav' => 'Settings', 'icon' => 'settings', 'view' => '/contact', 'summary' => 'Contact details, social links, menu and footer.',
+        'title' => 'Business details',
         'fields' => $group('Brand', [
             'name' => $text('Business name', 60), 'founder' => $text('Founder', 60, false),
             'logo' => $of('image', 'Logo', true), 'favicon' => $of('image', 'Browser icon', true),
@@ -202,7 +207,7 @@ return [
         ]),
     ],
     'seo' => [
-        'title' => 'SEO settings', 'nav' => 'Settings', 'icon' => 'search', 'view' => '/', 'summary' => 'Search titles, sharing image, analytics and redirects.',
+        'title' => 'Google and SEO',
         'fields' => $group('Pages', [
             'pages' => $list('Pages', 'page', 'page', [
                 'page' => $of('select', 'Page', true, '', ['options' => ['home' => 'Home', 'work' => 'Work', 'services' => 'Services', 'skybug-ai' => 'Skybug.ai', 'about' => 'About', 'contact' => 'Contact']]),

@@ -83,8 +83,8 @@ final class Validator
                 return self::isUrl($value) || self::isPath($value) ? $value : $this->fail($path, 'Use a page like /work or a full link that starts with https://.', $value);
             case 'path':
                 return self::isPath($value) ? ('/' . trim($value, '/')) : $this->fail($path, 'Start with a slash, like /old-page.', $value);
-            case 'youtube':
-                return self::youtubeId($value) ?? $this->fail($path, 'Paste a YouTube link, like https://youtu.be/…', $value);
+            case 'video':
+                return $this->video($value, $field['elsewhere'] ?? false) ?? $this->fail($path, 'Paste a link to one YouTube or Google Drive video. Links to a channel or folder don’t work.', $value);
             case 'number':
                 return ctype_digit($value) && strlen($value) < 10 ? (int) $value : $this->fail($path, 'Use a whole number.', $value);
             case 'slug':
@@ -95,7 +95,8 @@ final class Validator
             case 'image':
                 return preg_match(self::LOCAL_FILE . '(?:png|jpe?g|webp|gif|svg)$~i', $value) ? $value : $this->fail($path, 'Choose an image from the media library.', $value);
             case 'media':
-                return preg_match(self::LOCAL_FILE . '(?:png|jpe?g|webp|gif|svg|mp4|webm)$~i', $value) ? $value : $this->fail($path, 'Choose a photo or video from the media library.', $value);
+                return preg_match(self::LOCAL_FILE . '(?:png|jpe?g|webp|gif|svg|mp4|webm)$~i', $value) ? $value
+                    : $this->video($value, false) ?? $this->fail($path, 'Choose a photo or video, or paste a YouTube or Google Drive link.', $value);
             case 'select':
                 return isset($field['options'][$value]) ? $value : $this->fail($path, 'Choose one of the options.', $value);
         }
@@ -170,20 +171,9 @@ final class Validator
         return preg_match('~^/(?![/\\\\])[^\s\\\\]*$~', $v) === 1;
     }
 
-    private static function youtubeId(string $v): ?string
+    private function video(string $value, bool $elsewhere): ?string
     {
-        if (preg_match('/^[\w-]{11}$/', $v)) {
-            return $v;
-        }
-        $u = parse_url(preg_match('~^https?://~i', $v) ? $v : "https://$v") ?: [];
-        $host = preg_replace('/^(www|m)\./', '', strtolower($u['host'] ?? ''));
-        $path = $u['path'] ?? '';
-        parse_str($u['query'] ?? '', $q);
-        $id = match (true) {
-            $host === 'youtu.be' => explode('/', $path)[1] ?? '',
-            in_array($host, ['youtube.com', 'youtube-nocookie.com'], true) => preg_match('~^/(?:shorts|embed|live)/([^/]+)~', $path, $m) ? $m[1] : ($q['v'] ?? ''),
-            default => '',
-        };
-        return is_string($id) && preg_match('/^[\w-]{11}$/', $id) ? $id : null;
+        $video = Video::parse($value);
+        return $video && ($elsewhere || $video->embed() !== '') ? $video->url : null;
     }
 }
