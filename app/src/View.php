@@ -30,10 +30,10 @@ final class View
         })($this->dir . '/' . $template . '.php', $vars);
     }
 
-    /** Adds the file date, so browsers fetch a new copy after every change. */
+    /** Adds a fingerprint of the contents, so browsers fetch a new copy after every change. */
     public function asset(string $path): string
     {
         $file = $this->publicDir . $path;
-        return str_starts_with($path, '/') && is_file($file) ? $path . '?v=' . filemtime($file) : $path;
+        return str_starts_with($path, '/') && is_file($file) ? $path . '?v=' . hash_file('crc32b', $file) : $path;
     }
 }
