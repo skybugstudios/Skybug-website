@@ -16,7 +16,7 @@ after(async () => { uploads.forEach(u => fs.rmSync(path.resolve(__dirname, '../.
 test('first-time setup with the key from the server', async () => {
   await page.goto(s.base + '/admin');
   assert.match(page.url(), /\/admin\/setup$/);
-  await page.fill('[name=key]', fs.readFileSync(path.join(s.storage, 'setup-key.txt'), 'utf8'));
+  await page.fill('[name=key]', s.setupKey());
   await page.fill('[name=name]', 'Het Patel');
   await page.fill('[name=email]', 'owner@example.com');
   await page.fill('[name=password]', 'a long password');
@@ -123,6 +123,36 @@ test('a file that is not allowed is explained', async () => {
   await page.setInputFiles('#files', { name: 'x.png', mimeType: 'image/png', buffer: Buffer.from('<?php phpinfo();') });
   await toast('Use a JPG, PNG, WebP, GIF, MP4 or WebM file.');
   page.problems = page.problems.filter(p => !p.includes('422'));
+});
+
+test('a photo that is too big is shrunk before it is sent, and keeps its shape', async () => {
+  await page.goto(s.base + '/admin/media');
+  const limit = Number(await page.locator('body').getAttribute('data-upload-limit'));
+  const photo = await page.evaluate(async () => {
+    const c = Object.assign(document.createElement('canvas'), { width: 4000, height: 3000 }), g = c.getContext('2d'), d = g.createImageData(4000, 3000);
+    for (let i = 0; i < d.data.length; i += 4) { const n = Math.random() * 90; d.data[i] = 80 + n; d.data[i + 1] = 90 + n; d.data[i + 2] = 60 + n; d.data[i + 3] = 255; }
+    g.putImageData(d, 0, 0);
+    const b = await new Promise(r => c.toBlob(r, 'image/jpeg', .95));
+    return new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result.split(',')[1]); f.readAsDataURL(b); });
+  });
+  const buffer = Buffer.from(photo, 'base64');
+  assert.equal(buffer.length > limit, true);
+  await Promise.all([page.waitForEvent('load'), page.setInputFiles('#files', { name: 'Big day.jpg', mimeType: 'image/jpeg', buffer })]);
+  const url = await page.locator('[data-url^="/uploads/big-day-"]').getAttribute('data-url');
+  uploads.push(url);
+  const r = await fetch(s.base + url);
+  assert.equal((await r.arrayBuffer()).byteLength <= limit, true);
+  const [w, h] = await page.evaluate(async u => { const i = new Image(); i.src = u; await i.decode(); return [i.naturalWidth, i.naturalHeight]; }, url);
+  assert.equal(w >= 1200, true);
+  assert.equal(Math.abs(w / h - 4 / 3) < 0.01, true);
+});
+
+test('a video that is too big is explained without sending it', async () => {
+  let sent = false;
+  page.on('request', r => { sent ||= r.url().endsWith('/media/upload'); });
+  await page.setInputFiles('#files', { name: 'long.mp4', mimeType: 'video/mp4', buffer: Buffer.alloc(9 * 1024 * 1024) });
+  await toast('long.mp4: This file is too big');
+  assert.equal(sent, false);
 });
 
 test('two open tabs cannot overwrite each other', async () => {

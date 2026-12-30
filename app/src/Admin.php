@@ -9,13 +9,11 @@ final class Admin
 {
     private array $schema;
     private Auth $auth;
-    private MediaLibrary $media;
 
-    public function __construct(private ContentStore $store, private View $view, string $root, private string $publicDir, string $storageDir)
+    public function __construct(private ContentStore $store, private View $view, private MediaLibrary $media, string $root, private Platform $platform)
     {
         $this->schema = require $root . '/config/schema.php';
-        $this->auth = new Auth($storageDir);
-        $this->media = new MediaLibrary($publicDir);
+        $this->auth = new Auth($platform);
     }
 
     public function handle(Request $request, array &$session): Response
@@ -35,6 +33,9 @@ final class Admin
     {
         $path = rtrim($request->path, '/');
         $isPost = $request->method === 'POST';
+        if (!$this->platform->ready()) {
+            return new Response($this->view->render('admin/refused', ['title' => 'Connect a database', 'message' => 'The panel needs a place to save your changes. In Vercel, open this project’s Storage tab, connect a Neon Postgres database, then redeploy.']), 503);
+        }
         if (!$isPost && !in_array($request->method, ['GET', 'HEAD'], true)) {
             return new Response('Method not allowed', 405, ['Allow' => 'GET, HEAD, POST']);
         }
@@ -64,7 +65,7 @@ final class Admin
         [$area, $rest] = explode('/', substr($path, 7), 2) + ['', ''];
         return match ($isPost ? "POST $area/$rest" : "GET $area/$rest") {
             'GET /' => $this->overview($user, $session),
-            'GET seo/' => $this->page('seo', 'SEO check', $user, $session, ['checks' => SeoAudit::run($this->store->all(), $this->publicDir), 'pages' => $this->schema['seo']['fields']['pages']['fields']['page']['options']]),
+            'GET seo/' => $this->page('seo', 'SEO check', $user, $session, ['checks' => SeoAudit::run($this->store->all(), $this->media), 'pages' => $this->schema['seo']['fields']['pages']['fields']['page']['options']]),
             'GET media/' => $this->page('media', 'Media library', $user, $session, ['files' => $this->withUse(), 'limit' => MediaLibrary::limit()]),
             'GET media/list' => Response::json(['files' => $this->media->files()]),
             'POST media/upload' => $this->upload($request),
@@ -92,7 +93,7 @@ final class Admin
         unset($session['notice']);
         return new Response($this->view->render('admin/layout', $vars + [
             'template' => $template, 'title' => $title, 'user' => $user, 'csrf' => $this->auth->token($session), 'schema' => $this->schema,
-            'notice' => $notice, 'current' => $template, 'siteName' => $this->store->all()['site']['name'],
+            'notice' => $notice, 'current' => $template, 'uploadLimit' => MediaLibrary::limitBytes(), 'siteName' => $this->store->all()['site']['name'],
         ]), $status);
     }
 
@@ -102,7 +103,7 @@ final class Admin
         $rows = array_map(static fn (array $cat): array => ['name' => $cat['name'], 'films' => $cat['films']], $c['work']['categories']);
         $rows[] = ['name' => 'Skybug.ai showcase', 'films' => $c['ai']['showcase']];
         $films = array_merge(...array_column($rows, 'films'));
-        $seo = SeoAudit::run($c, $this->publicDir);
+        $seo = SeoAudit::run($c, $this->media);
         $noVideo = array_values(array_unique(array_column(array_filter($films, static fn (array $f): bool => !Film::hasVideo($f)), 'title')));
         $noLogo = array_column(array_filter($c['clients']['items'], static fn (array $x): bool => $x['logo'] === ''), 'name');
         $empty = array_column(array_filter($rows, static fn (array $r): bool => !$r['films']), 'name');
@@ -173,7 +174,7 @@ final class Admin
     private function deleteMedia(Request $request): Response
     {
         $url = $request->text('url');
-        $used = str_starts_with($url, '/uploads/') ? $this->usedIn($url) : [];
+        $used = str_starts_with($url, '/uploads/') ? $this->usedIn($url, $this->store->all()) : [];
         if ($used) {
             return Response::json(['error' => 'This file is still used in ' . implode(' and ', $used) . '. Replace it there first.'], 409);
         }
@@ -234,6 +235,9 @@ final class Admin
         $this->auth->prepareSetupKey();
         $errors = [];
         if ($request->method === 'POST') {
+            if (!$this->auth->allowAttempt('first-time setup', $request->ip)) {
+                return $this->door('setup', 'Set up your panel', $request, $session, ['form' => 'Too many tries. Wait 15 minutes, then try again.'], 429);
+            }
             $r = $this->auth->createFirst($request->text('key'), $request->text('name'), $request->text('email'), $request->text('password'));
             if ($r['user']) {
                 $this->auth->signIn($r['user'], $session);
@@ -271,7 +275,7 @@ final class Admin
     private function door(string $template, string $title, Request $request, array &$session, array $errors = [], int $status = 200): Response
     {
         return new Response($this->view->render('admin/door', [
-            'template' => $template, 'title' => $title, 'errors' => $errors, 'csrf' => $this->auth->token($session),
+            'template' => $template, 'title' => $title, 'errors' => $errors, 'hosted' => $this->platform->hosted, 'keySet' => $this->auth->setupKeyIsSet(), 'csrf' => $this->auth->token($session),
             'old' => ['name' => $request->text('name'), 'email' => $request->text('email')],
         ]), $status);
     }
@@ -306,10 +310,10 @@ final class Admin
     }
 
     /** @return list<string> titles of the sections that use a file */
-    private function usedIn(string $url): array
+    private function usedIn(string $url, array $content): array
     {
         $used = [];
-        foreach ($this->store->all() as $key => $section) {
+        foreach ($content as $key => $section) {
             array_walk_recursive($section, function (mixed $v) use ($url, $key, &$used): void {
                 if ($v === $url && $url !== '') {
                     $used[$key] = $this->schema[$key]['title'];
@@ -321,6 +325,7 @@ final class Admin
 
     private function withUse(): array
     {
-        return array_map(fn (array $f): array => $f + ['used' => $this->usedIn($f['url'])], $this->media->files());
+        $content = $this->store->all();
+        return array_map(fn (array $f): array => $f + ['used' => $this->usedIn($f['url'], $content)], $this->media->files());
     }
 }

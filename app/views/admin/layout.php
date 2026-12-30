@@ -15,7 +15,7 @@ $link = static fn (array $l): string => '<li><a href="' . $e($l['to']) . '"' . (
 <head>
 <?= $part('admin/head') ?>
 </head>
-<body data-csrf="<?= $e($csrf) ?>">
+<body data-csrf="<?= $e($csrf) ?>" data-upload-limit="<?= $e($uploadLimit) ?>">
 <a class="skip" href="#main">Skip to content</a>
 <div class="shell">
   <aside class="side" id="side" aria-label="Panel menu">

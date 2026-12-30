@@ -1,6 +1,6 @@
 # Skybug Films website and panel
 
-The Skybug Films website, plus a private panel at `/admin` for editing it. It runs on PHP 8.1 or newer with no database, so it works on the current Hostinger plan.
+The Skybug Films website, plus a private panel at `/admin` for editing it. It is written in PHP. On Vercel it runs from the `Dockerfile` and saves to Postgres. On ordinary PHP hosting it saves to files and needs no database.
 
 ## What the panel covers
 
@@ -12,7 +12,24 @@ The Skybug Films website, plus a private panel at `/admin` for editing it. It ru
 | Settings | Contact details, social links, menu, footer, people who can sign in |
 | History | The last 30 versions, each of which can be restored |
 
-## Put it live on Hostinger
+## Put it live on Vercel
+
+`vercel.json` tells Vercel to build the `Dockerfile`, so no build settings are needed.
+
+1. In the project, open **Storage**, create a **Neon** Postgres database and connect it to the **Production** environment only. Leave the prefix empty, so the variable is called `DATABASE_URL`.
+2. In **Settings → Environment Variables**, add `SKYBUG_SETUP_KEY` for Production. Make up at least 16 characters and keep them private.
+3. Redeploy. New variables only reach new deployments.
+4. Open `/admin`, enter the setup key and create your account. You can then delete the variable.
+
+The tables are created on the first visit. Good to know:
+
+- Until a database is connected, the website shows its starting content and `/admin` asks for one.
+- If the database can't be reached, visitors see the last copy or the starting content. The panel shows an error.
+- Uploads stop at 4 MB, because Vercel refuses bigger requests. Bigger photos are shrunk in the browser. Put longer videos on YouTube.
+- Content, accounts and photos are all in the database, so that is the only thing to back up.
+- Vercel's free Hobby plan is for personal or non-commercial use only.
+
+## Or put it live on Hostinger
 
 1. Back up the current WordPress website, both files and database.
 2. In the file manager, open the folder that **contains** `public_html`. Move everything out of the old `public_html`, including hidden files such as `.htaccess`.
@@ -30,7 +47,7 @@ Don't change the MX, TXT or DKIM records. They run the Zoho email.
 
 ## Updating later
 
-Upload the new files over the old ones, but **never delete `storage/` or `public_html/uploads/`**. They hold your saved content, accounts and photos, and they aren't in this repository. Back both up now and then.
+On Vercel, push to the production branch. On Hostinger, upload the new files over the old ones, but **never delete `storage/` or `public_html/uploads/`**. They hold your saved content, accounts and photos, and they aren't in this repository. Back both up now and then.
 
 ## For developers
 
@@ -39,7 +56,8 @@ php -S 127.0.0.1:8000 -t public_html public_html/index.php
 ```
 
 - `config/schema.php` defines every editable field. The editor builds itself from it.
-- `content/default.json` is the starting content. Panel edits are saved over it in `storage/content.json`.
+- `content/default.json` is the starting content. Panel edits are saved over it, in `storage/content.json` or in Postgres.
+- `app/src/Platform.php` chooses between files and Postgres. `SKYBUG_HOSTED=1`, set in the `Dockerfile`, turns on Postgres.
 - `app/src` holds the code and `app/views` the templates.
 
 Tests need Composer and Node:
@@ -50,6 +68,20 @@ composer install && composer test
 
 ```bash
 npm install && npx playwright install chromium && npm test
+```
+
+To include the database tests, point `SKYBUG_TEST_DB` at an **empty** Postgres database. The tests delete the website's tables in it. The same browser tests can run against the image:
+
+```bash
+SKYBUG_TEST_DB=postgres://user:pass@127.0.0.1/skybug_test composer test
+```
+
+```bash
+docker build -t skybug .
+```
+
+```bash
+SKYBUG_TEST_DB=postgres://user:pass@127.0.0.1/skybug_test SKYBUG_E2E_IMAGE=skybug node --test --test-concurrency=1 tests/e2e/*.test.js
 ```
 
 Third-party files: Urbanist (OFL), three.js r128 (MIT) and Lucide icons (ISC).

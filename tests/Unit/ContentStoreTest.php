@@ -6,13 +6,27 @@ namespace Skybug\Tests\Unit;
 
 use Skybug\Conflict;
 use Skybug\ContentStore;
+use Skybug\FileStorage;
+use Skybug\Storage;
 use Skybug\Tests\TestCase;
 
-final class ContentStoreTest extends TestCase
+class ContentStoreTest extends TestCase
 {
-    private function store(int $keep = 30): ContentStore
+    /** A new one each time, like a new visit to the website. */
+    protected function storage(): Storage
     {
-        return new ContentStore($this->dir . '/default.json', $this->dir . '/storage', $keep);
+        return new FileStorage($this->dir . '/storage');
+    }
+
+    /** How a text comes back after being saved. */
+    protected function kept(string $text): string
+    {
+        return $text;
+    }
+
+    protected function store(int $keep = 30): ContentStore
+    {
+        return new ContentStore($this->dir . '/default.json', $this->storage(), $keep);
     }
 
     protected function setUp(): void
@@ -104,6 +118,25 @@ final class ContentStoreTest extends TestCase
         mkdir($this->dir . '/storage');
         file_put_contents($this->dir . '/storage/content.json', '{broken');
         $this->expectException(\RuntimeException::class);
-        $this->store()->all();
+        (new ContentStore($this->dir . '/default.json', new FileStorage($this->dir . '/storage')))->all();
+    }
+
+    public function test_knows_when_the_content_last_changed(): void
+    {
+        touch($this->dir . '/default.json', 1_000_000);
+        self::assertSame(1_000_000, $this->store()->lastModified());
+        $s = $this->store();
+        $s->save('home', ['title' => 'x', 'note' => ''], $s->revision('home'), 'Het');
+        self::assertEqualsWithDelta(time(), $this->store()->lastModified(), 5);
+    }
+
+    public function test_odd_characters_never_break_the_history(): void
+    {
+        $s = $this->store();
+        $s->save('home', ['title' => "a\0b 🎬 \\u0000", 'note' => ''], $s->revision('home'), 'Het');
+        $s->save('home', ['title' => 'c', 'note' => ''], $s->revision('home'), 'Het');
+        self::assertCount(2, $s->backups());
+        $s->restore($s->backups()[0]['id'], 'Het');
+        self::assertSame($this->kept("a\0b 🎬 \\u0000"), $this->store()->all()['home']['title']);
     }
 }

@@ -6,6 +6,7 @@ namespace Skybug\Tests;
 
 use Skybug\App;
 use Skybug\ContentStore;
+use Skybug\Platform;
 use Skybug\Request;
 use Skybug\Response;
 
@@ -19,7 +20,18 @@ abstract class AppTestCase extends TestCase
         parent::setUp();
         mkdir($this->dir . '/public/uploads', 0700, true);
         symlink(self::root() . '/public_html/assets', $this->dir . '/public/assets');
-        $this->app = new App(self::root(), $this->dir . '/public', $this->dir . '/storage');
+        $this->app = new App(self::root(), $this->dir . '/public', $this->platform());
+    }
+
+    /** @return array<string,string> */
+    protected function env(): array
+    {
+        return ['SKYBUG_STORAGE' => $this->dir . '/storage'];
+    }
+
+    protected function platform(): Platform
+    {
+        return Platform::fromEnv($this->env(), self::root(), $this->dir . '/public');
     }
 
     protected function tearDown(): void
@@ -35,7 +47,7 @@ abstract class AppTestCase extends TestCase
 
     protected function store(): ContentStore
     {
-        return new ContentStore(self::root() . '/content/default.json', $this->dir . '/storage');
+        return new ContentStore(self::root() . '/content/default.json', $this->platform()->storage);
     }
 
     protected function change(string $section, array $values): void

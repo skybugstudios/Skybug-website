@@ -13,21 +13,21 @@ final class Auth
     private const TRIES_PER_ACCOUNT = 5;
     private const TRIES_PER_ADDRESS = 30;
 
-    private string $usersFile;
-    private string $triesFile;
-    private string $keyFile;
+    private const MIN_KEY = 16;
+    private const USERS = 'users';
+    private const TRIES = 'sign-in-attempts';
 
-    public function __construct(string $storageDir)
+    private Storage $storage;
+
+    public function __construct(private Platform $platform)
     {
-        $this->usersFile = $storageDir . '/users.json';
-        $this->triesFile = $storageDir . '/sign-in-attempts.json';
-        $this->keyFile = $storageDir . '/setup-key.txt';
+        $this->storage = $platform->storage;
     }
 
     /** @return list<array{id:string,name:string,email:string,hash:string}> */
     public function users(): array
     {
-        return JsonFile::read($this->usersFile);
+        return $this->storage->read(self::USERS);
     }
 
     public function user(array &$session): ?array
@@ -77,50 +77,62 @@ final class Auth
     /** Counts this attempt. False means there were too many already. */
     public function allowAttempt(string $email, string $ip): bool
     {
-        return JsonFile::locked($this->triesFile, function () use ($email, $ip): bool {
+        return $this->storage->locked(self::TRIES, function () use ($email, $ip): bool {
             $since = time() - self::WINDOW;
             $tries = array_filter(array_map(
                 static fn (array $times): array => array_values(array_filter($times, static fn (int $t): bool => $t > $since)),
-                JsonFile::read($this->triesFile)
+                $this->storage->read(self::TRIES)
             ));
             [$account, $address] = [$this->accountKey($email, $ip), hash('sha256', $ip)];
             $allowed = count($tries[$account] ?? []) < self::TRIES_PER_ACCOUNT && count($tries[$address] ?? []) < self::TRIES_PER_ADDRESS;
             if ($allowed) {
                 $tries[$account][] = $tries[$address][] = time();
             }
-            JsonFile::write($this->triesFile, $tries);
+            $this->storage->write(self::TRIES, $tries);
             return $allowed;
         });
     }
 
     public function forgetAttempts(string $email, string $ip): void
     {
-        JsonFile::locked($this->triesFile, function () use ($email, $ip): void {
-            $tries = JsonFile::read($this->triesFile);
+        $this->storage->locked(self::TRIES, function () use ($email, $ip): void {
+            $tries = $this->storage->read(self::TRIES);
             unset($tries[$this->accountKey($email, $ip)]);
-            JsonFile::write($this->triesFile, $tries);
+            $this->storage->write(self::TRIES, $tries);
         });
     }
 
     public function prepareSetupKey(): void
     {
-        if (!is_file($this->keyFile)) {
-            JsonFile::ensureDir(dirname($this->keyFile));
-            file_put_contents($this->keyFile, bin2hex(random_bytes(12)) . "\n");
-            chmod($this->keyFile, 0600);
+        $file = $this->platform->keyFile;
+        if ($file !== '' && !is_file($file)) {
+            JsonFile::ensureDir(dirname($file));
+            file_put_contents($file, bin2hex(random_bytes(12)) . "\n");
+            chmod($file, 0600);
         }
+    }
+
+    /** False when the website is hosted and the owner hasn't chosen a long enough key yet. */
+    public function setupKeyIsSet(): bool
+    {
+        return !$this->platform->hosted || strlen($this->platform->setupKey) >= self::MIN_KEY;
     }
 
     /** @return array{user:?array,errors:array<string,string>} */
     public function createFirst(string $key, string $name, string $email, string $password): array
     {
-        $real = is_file($this->keyFile) ? trim((string) file_get_contents($this->keyFile)) : '';
+        $file = $this->platform->keyFile;
+        $real = match (true) {
+            $this->platform->hosted => $this->setupKeyIsSet() ? $this->platform->setupKey : '',
+            is_file($file) => trim((string) file_get_contents($file)),
+            default => '',
+        };
         if ($real === '' || !hash_equals($real, trim($key))) {
-            return ['user' => null, 'errors' => ['key' => 'This key doesn’t match the one in storage/setup-key.txt.']];
+            return ['user' => null, 'errors' => ['key' => 'This key doesn’t match the one in ' . ($this->platform->hosted ? 'your Vercel settings.' : 'storage/setup-key.txt.')]];
         }
         $r = $this->add($name, $email, $password, true);
-        if ($r['user']) {
-            unlink($this->keyFile);
+        if ($r['user'] && is_file($file)) {
+            unlink($file);
         }
         return $r;
     }
@@ -138,7 +150,7 @@ final class Auth
             $errors['email'] = 'Use a full email address, like name@example.com.';
         }
         $errors += self::passwordErrors($password);
-        return JsonFile::locked($this->usersFile, function () use ($name, $email, $password, $errors, $first): array {
+        return $this->storage->locked(self::USERS, function () use ($name, $email, $password, $errors, $first): array {
             $users = $this->users();
             if (in_array($email, array_column($users, 'email'), true)) {
                 $errors['email'] = 'Someone already uses this email.';
@@ -150,7 +162,7 @@ final class Auth
                 return ['user' => null, 'errors' => $errors];
             }
             $user = ['id' => bin2hex(random_bytes(8)), 'name' => $name, 'email' => $email, 'hash' => password_hash($password, PASSWORD_DEFAULT)];
-            JsonFile::write($this->usersFile, [...$users, $user]);
+            $this->storage->write(self::USERS, [...$users, $user]);
             return ['user' => $user, 'errors' => []];
         });
     }
@@ -164,8 +176,8 @@ final class Auth
             return ['user' => null, 'errors' => $errors];
         }
         $user['hash'] = password_hash($new, PASSWORD_DEFAULT);
-        JsonFile::locked($this->usersFile, fn () => JsonFile::write(
-            $this->usersFile,
+        $this->storage->locked(self::USERS, fn () => $this->storage->write(
+            self::USERS,
             array_map(static fn (array $u): array => $u['id'] === $user['id'] ? $user : $u, $this->users())
         ));
         return ['user' => $user, 'errors' => []];
@@ -173,8 +185,8 @@ final class Auth
 
     public function remove(string $id): void
     {
-        JsonFile::locked($this->usersFile, fn () => JsonFile::write(
-            $this->usersFile,
+        $this->storage->locked(self::USERS, fn () => $this->storage->write(
+            self::USERS,
             array_values(array_filter($this->users(), static fn (array $u): bool => $u['id'] !== $id))
         ));
     }
