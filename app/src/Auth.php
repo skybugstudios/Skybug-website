@@ -13,8 +13,8 @@ final class Auth
     private const TRIES_PER_ACCOUNT = 5;
     private const TRIES_PER_ADDRESS = 30;
 
-    private const MIN_KEY = 16;
     private const USERS = 'users';
+    private const OWNER = 'owner';
     private const TRIES = 'sign-in-attempts';
 
     private Storage $storage;
@@ -112,26 +112,55 @@ final class Auth
         }
     }
 
-    /** False when the website is hosted and the owner hasn't chosen a long enough key yet. */
-    public function setupKeyIsSet(): bool
+    /** What is wrong with the owner's sign-in in the Vercel settings, or null. */
+    public function ownerProblem(): ?string
     {
-        return !$this->platform->hosted || strlen($this->platform->setupKey) >= self::MIN_KEY;
+        [$email, $password] = [$this->platform->adminEmail, $this->platform->adminPassword];
+        return match (true) {
+            $email === '' && $password === '' => 'Add ADMIN_EMAIL and ADMIN_PASSWORD.',
+            !filter_var($email, FILTER_VALIDATE_EMAIL) => 'Set ADMIN_EMAIL to a full email address, like name@example.com.',
+            default => ($e = self::passwordErrors($password)) ? 'Change ADMIN_PASSWORD. ' . $e['password'] : null,
+        };
+    }
+
+    /**
+     * Gives the owner the sign-in from the Vercel settings. Each value is used once, so a password
+     * changed in the panel stays changed, and a new one in Vercel resets a forgotten one.
+     */
+    public function applyOwner(): void
+    {
+        if (!$this->platform->hosted || $this->ownerProblem() !== null) {
+            return;
+        }
+        $this->storage->locked(self::USERS, function (): void {
+            [$email, $password] = [self::normal($this->platform->adminEmail), $this->platform->adminPassword];
+            $users = $this->users();
+            $used = $this->storage->read(self::OWNER);
+            if ($users && $used && $used['email'] === $email && password_verify($password, $used['hash'])) {
+                return;
+            }
+            $at = array_search($email, array_column($users, 'email'), true);
+            if ($at === false && $used) {
+                $at = array_search($used['id'], array_column($users, 'id'), true);
+            }
+            $at = $at === false ? count($users) : $at;
+            $users[$at] = ['email' => $email, 'hash' => password_hash($password, PASSWORD_DEFAULT)]
+                + ($users[$at] ?? ['id' => bin2hex(random_bytes(8)), 'name' => 'Admin']);
+            $this->storage->write(self::USERS, $users);
+            $this->storage->write(self::OWNER, ['id' => $users[$at]['id'], 'email' => $email, 'hash' => $users[$at]['hash']]);
+        });
     }
 
     /** @return array{user:?array,errors:array<string,string>} */
     public function createFirst(string $key, string $name, string $email, string $password): array
     {
         $file = $this->platform->keyFile;
-        $real = match (true) {
-            $this->platform->hosted => $this->setupKeyIsSet() ? $this->platform->setupKey : '',
-            is_file($file) => trim((string) file_get_contents($file)),
-            default => '',
-        };
+        $real = !$this->platform->hosted && is_file($file) ? trim((string) file_get_contents($file)) : '';
         if ($real === '' || !hash_equals($real, trim($key))) {
-            return ['user' => null, 'errors' => ['key' => 'This key doesn’t match the one in ' . ($this->platform->hosted ? 'your Vercel settings.' : 'storage/setup-key.txt.')]];
+            return ['user' => null, 'errors' => ['key' => 'This key doesn’t match the one in storage/setup-key.txt.']];
         }
         $r = $this->add($name, $email, $password, true);
-        if ($r['user'] && is_file($file)) {
+        if ($r['user']) {
             unlink($file);
         }
         return $r;

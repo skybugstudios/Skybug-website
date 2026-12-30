@@ -11,10 +11,11 @@ final class Platform
         public readonly Storage $storage,
         public readonly Files $files,
         public readonly bool $hosted,
-        /** Hosted: the key the owner chose. Otherwise the panel writes one to $keyFile. */
-        public readonly string $setupKey = '',
-        public readonly string $keyFile = '',
+        /** Hosted: the owner's sign-in, from the Vercel settings. Otherwise the panel writes a setup key to $keyFile. */
+        public readonly string $adminEmail = '',
+        #[\SensitiveParameter] public readonly string $adminPassword = '',
         public readonly ?\SessionHandlerInterface $sessions = null,
+        public readonly string $keyFile = '',
         public readonly string $sessionDir = '',
     ) {
     }
@@ -25,12 +26,12 @@ final class Platform
         $hosted = ($env['SKYBUG_HOSTED'] ?? '') === '1';
         $url = trim($env['DATABASE_URL'] ?? '') ?: trim($env['POSTGRES_URL'] ?? '');
         if ($hosted) {
-            $key = trim($env['SKYBUG_SETUP_KEY'] ?? '');
+            $owner = [trim($env['ADMIN_EMAIL'] ?? ''), trim($env['ADMIN_PASSWORD'] ?? '')];
             if ($url === '') {
-                return new self(new NoStorage(), new FolderFiles($publicDir . '/uploads'), true, $key);
+                return new self(new NoStorage(), new FolderFiles($publicDir . '/uploads'), true, ...$owner);
             }
             $db = new Database($url);
-            return new self(new DatabaseStorage($db), new DatabaseFiles($db), true, $key, sessions: new DatabaseSessions($db));
+            return new self(new DatabaseStorage($db), new DatabaseFiles($db), true, $owner[0], $owner[1], new DatabaseSessions($db));
         }
         $dir = ($env['SKYBUG_STORAGE'] ?? '') ?: $root . '/storage';
         return new self(new FileStorage($dir), new FolderFiles($publicDir . '/uploads'), false, keyFile: $dir . '/setup-key.txt', sessionDir: $dir . '/sessions');

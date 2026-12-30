@@ -13,8 +13,17 @@ const siteText = async p => (await fetch(s.base + p)).text();
 before(async () => { s = await start(8612); page = await s.page(); });
 after(async () => { uploads.forEach(u => fs.rmSync(path.resolve(__dirname, '../../public_html' + u), { force: true })); await s.stop(); });
 
-test('first-time setup with the key from the server', async () => {
+test('the first sign-in', async () => {
   await page.goto(s.base + '/admin');
+  if (s.owner) { // on Vercel the account comes from the settings
+    assert.match(page.url(), /\/admin\/login$/);
+    await page.fill('[name=email]', s.owner.email);
+    await page.fill('[name=password]', s.owner.password);
+    await page.click('button:text("Sign in")');
+    await page.waitForURL('**/admin');
+    assert.equal(await page.locator('.welcome h2').innerText(), 'Welcome back, Admin');
+    return;
+  }
   assert.match(page.url(), /\/admin\/setup$/);
   await page.fill('[name=key]', s.setupKey());
   await page.fill('[name=name]', 'Het Patel');
