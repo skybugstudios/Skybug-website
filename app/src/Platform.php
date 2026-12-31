@@ -19,6 +19,7 @@ final class Platform
         public readonly string $sessionDir = '',
         /** Hosted: a folder for copies that may vanish at any time. */
         public readonly string $copies = '',
+        public readonly ?Database $database = null,
     ) {
     }
 
@@ -34,10 +35,19 @@ final class Platform
                 return new self(new NoStorage(), new FolderFiles($publicDir . '/uploads'), true, ...$owner, copies: $copies);
             }
             $db = new Database($url);
-            return new self(new DatabaseStorage($db), new DatabaseFiles($db, $copies . '/files'), true, $owner[0], $owner[1], new DatabaseSessions($db), copies: $copies);
+            return new self(new DatabaseStorage($db), new DatabaseFiles($db, $copies . '/files'), true, $owner[0], $owner[1], new DatabaseSessions($db), copies: $copies, database: $db);
         }
         $dir = ($env['SKYBUG_STORAGE'] ?? '') ?: $root . '/storage';
         return new self(new FileStorage($dir), new FolderFiles($publicDir . '/uploads'), false, keyFile: $dir . '/setup-key.txt', sessionDir: $dir . '/sessions');
+    }
+
+    /** The same, but each document is read only once. Make a new one for every request. */
+    public function forOneRequest(): self
+    {
+        return $this->ready() ? new self(
+            new RememberingStorage($this->storage), $this->files, $this->hosted, $this->adminEmail, $this->adminPassword,
+            $this->sessions, $this->keyFile, $this->sessionDir, $this->copies, $this->database
+        ) : $this;
     }
 
     public function ready(): bool
