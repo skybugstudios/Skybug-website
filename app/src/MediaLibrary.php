@@ -11,6 +11,9 @@ final class MediaLibrary
     private const TYPES = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp', 'image/gif' => 'gif', 'video/mp4' => 'mp4', 'video/webm' => 'webm'];
     private const NAME = '~^/uploads/[a-z0-9][a-z0-9-]*\.(?:jpg|png|webp|gif|mp4|webm)$~';
 
+    /** @var ?list<array{name:string,size:int}> asked for once per request */
+    private ?array $uploads = null;
+
     public function __construct(private string $publicDir, private Files $files, private int $space = 0)
     {
     }
@@ -18,7 +21,7 @@ final class MediaLibrary
     /** @return list<array{url:string,name:string,kind:string,size:int,uploaded:bool}> newest uploads first */
     public function files(): array
     {
-        $uploads = array_filter($this->files->all(), static fn (array $f): bool => preg_match(self::NAME, '/uploads/' . $f['name']) === 1);
+        $uploads = array_filter($this->uploads(), static fn (array $f): bool => preg_match(self::NAME, '/uploads/' . $f['name']) === 1);
         $shipped = glob($this->publicDir . '/assets/{films,team,logos,img}/*.{jpg,png,webp,svg}', GLOB_BRACE) ?: [];
         return [
             ...array_map(static fn (array $f): array => self::describe('/uploads/' . $f['name'], $f['size']), array_values($uploads)),
@@ -50,6 +53,7 @@ final class MediaLibrary
             throw new \InvalidArgumentException('Your uploads have reached ' . self::mb($this->space) . ', the most your free database can hold. Delete files you don’t use, or add videos as YouTube or Google Drive links.');
         }
         $this->files->put($name, $tmp);
+        $this->uploads = null;
         return self::describe("/uploads/$name", $size);
     }
 
@@ -59,9 +63,15 @@ final class MediaLibrary
         return $this->space ? self::mb($this->used()) . ' of ' . self::mb($this->space) : null;
     }
 
+    /** @return list<array{name:string,size:int}> */
+    private function uploads(): array
+    {
+        return $this->uploads ??= $this->files->all();
+    }
+
     private function used(): int
     {
-        return array_sum(array_column($this->files->all(), 'size'));
+        return array_sum(array_column($this->uploads(), 'size'));
     }
 
     private static function mb(int $bytes): string
@@ -71,6 +81,7 @@ final class MediaLibrary
 
     public function delete(string $url): void
     {
+        $this->uploads = null;
         if (!preg_match(self::NAME, $url) || !$this->files->delete(basename($url))) {
             throw new \InvalidArgumentException('Only files you uploaded can be deleted.');
         }
@@ -79,7 +90,7 @@ final class MediaLibrary
     public function has(string $url): bool
     {
         return preg_match(self::NAME, $url) === 1
-            ? in_array(basename($url), array_column($this->files->all(), 'name'), true)
+            ? in_array(basename($url), array_column($this->uploads(), 'name'), true)
             : str_starts_with($url, '/assets/') && is_file($this->publicDir . $url);
     }
 

@@ -186,6 +186,61 @@ final class AdminDatabaseTest extends AdminTest
         self::assertStringContainsString('800 MB of 800 MB', self::text($this->get('/admin/media')->body));
     }
 
+    /** The database can be far away, where every question costs up to a quarter of a second. */
+    public function test_a_panel_page_asks_the_database_few_questions(): void
+    {
+        $this->setUpOwner();
+        foreach (['/admin' => 3, '/admin/edit/films' => 2, '/admin/edit/home' => 2, '/admin/media' => 3, '/admin/history' => 3, '/admin/account' => 2] as $path => $most) {
+            $this->restart([]);
+            $r = $this->get($path);
+            self::assertSame(200, $r->status, $path);
+            self::assertSame(1, preg_match('/^db;dur=[\d.]+;desc="(\d+) questions?"$/', $r->headers['Server-Timing'] ?? '', $m), $path);
+            self::assertLessThanOrEqual($most, (int) $m[1], $path);
+        }
+    }
+
+    public function test_the_tables_appear_when_they_are_first_needed(): void
+    {
+        $db = self::emptyDatabase();
+        self::assertSame(0, $db->transaction(fn (): int => $db->run('SELECT name FROM skybug_docs')->rowCount()), 'also in the middle of a save');
+        self::assertSame(0, (int) $db->run('SELECT count(*) FROM skybug_files')->fetchColumn());
+    }
+
+    /** Neon closes every connection when it goes to sleep. */
+    public function test_a_closed_connection_is_opened_again(): void
+    {
+        $db = new Database(self::databaseUrl());
+        $cut = static function () use ($db): void {
+            $pid = $db->run('SELECT pg_backend_pid()')->fetchColumn();
+            (new Database(self::databaseUrl()))->run('SELECT pg_terminate_backend(?::integer)', [$pid]);
+            usleep(50000);
+        };
+        $cut();
+        self::assertSame(1, (int) $db->run('SELECT 1')->fetchColumn());
+        $cut();
+        self::assertSame(2, $db->transaction(static fn (): int => (int) $db->run('SELECT 2')->fetchColumn()));
+    }
+
+    public function test_a_session_is_only_written_when_it_says_something_new(): void
+    {
+        $id = str_repeat('b', 32);
+        $seen = static fn (): string => (string) (new Database(self::databaseUrl()))->run('SELECT seen FROM skybug_sessions')->fetchColumn();
+        $visit = static function () use ($id): void {
+            $s = new DatabaseSessions(new Database(self::databaseUrl()));
+            self::assertTrue($s->validateId($id));
+            self::assertSame('same', $s->read($id));
+            $s->updateTimestamp($id, 'same');
+        };
+        (new DatabaseSessions(new Database(self::databaseUrl())))->write($id, 'same');
+        $first = $seen();
+        $visit();
+        self::assertSame($first, $seen(), 'not again within five minutes');
+        (new Database(self::databaseUrl()))->run("UPDATE skybug_sessions SET seen = now() - interval '6 minutes'");
+        $old = $seen();
+        $visit();
+        self::assertNotSame($old, $seen(), 'but often enough to stay signed in');
+    }
+
     public function test_sessions_live_in_the_database(): void
     {
         $open = static fn (): DatabaseSessions => new DatabaseSessions(new Database(self::databaseUrl()));

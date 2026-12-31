@@ -9,6 +9,7 @@ final class Auth
 {
     public const MIN_PASSWORD = 10;
     private const IDLE = 8 * 3600;
+    private const NOTE_EVERY = 300;
     private const WINDOW = 15 * 60;
     private const TRIES_PER_ACCOUNT = 5;
     private const TRIES_PER_ADDRESS = 30;
@@ -38,7 +39,9 @@ final class Auth
         }
         foreach ($this->users() as $u) {
             if ($u['id'] === $session['uid'] && hash_equals(self::mark($u), $session['mark'])) {
-                $session['seen'] = time();
+                if ($session['seen'] < time() - self::NOTE_EVERY) {
+                    $session['seen'] = time();
+                }
                 return $u;
             }
         }
