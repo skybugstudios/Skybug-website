@@ -37,6 +37,7 @@ The tables are created on the first visit. Good to know:
 - Vercel keeps each public page for up to 15 minutes, so most visits never start the server or the database. Visitors see a change within 15 minutes. **View website** in the panel shows it at once.
 - Free limits each month: Neon gives 100 compute hours, 5 GB of reading and 1 GB of storage. Vercel gives 100 GB of traffic, 1 million requests and 4 hours of processor time. Neon stops the database when its hours or reading run out, and Vercel can pause the website.
 - Uploads stop at 800 MB in total, before Neon is full. **All files** shows how much is used.
+- The server runs in Singapore (`regions` in `vercel.json`), because the Neon database is there. If the database moves, change this too: a server far from its database makes the panel slow.
 - Until a database is connected, the website shows its starting content and `/admin` asks for one.
 - If the database can't be reached, visitors see the last copy or the starting content. The panel shows an error.
 - Uploads stop at 4 MB, because Vercel refuses bigger requests. Bigger photos are shrunk in the browser. Put longer videos on YouTube or Google Drive.
